@@ -6,5 +6,5 @@ setup(name='DPSGD',
         url='https://github.com/jonggyujang0123',
         author='jonggyujang0123',
         author_email='jgjang0123@gmail.com',
-        packages=  ['dataset','model','utils', 'tools'],
+        packages=  ['dataset','model','util', 'tools'],
         python_requires = '>=3.7')
