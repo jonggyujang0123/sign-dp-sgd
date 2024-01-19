@@ -7,21 +7,66 @@ import torch.nn as nn
 import yaml
 from easydict import EasyDict as edict
 import math
-
+import gc
+import torch
+import os
+import numpy as np
 def argparser():
-    parser = argparse.ArgumentParser(description='PyTorch CIFAR10 Training')
+    parser = argparse.ArgumentParser(description='Experiments')
     parser.add_argument('--config', default='./configs/sign_sgd.yml', type=str, help='config file')
+    parser.add_argument('--epsilon', default=None, type=float, help='privacy budget')
+    parser.add_argument('--delta', default=None, type=float, help='privacy budget')
+    parser.add_argument('--model', default=None, type=str, help='model name')
+    parser.add_argument('--dataset', default=None, type=str, help='dataset name')
+    parser.add_argument('--batch-size', default=None, type=int, help='batch size')
+    parser.add_argument('--img-size', default=None, type=int, help='image size')
+    parser.add_argument('--lr', default=None, type=float, help='learning rate')
+    parser.add_argument('--epochs', default=None, type=int, help='epochs')
+    parser.add_argument('--decay', default=None, type=str, help='decay')
+    parser.add_argument('--clip-grad', default=None, type=float, help='clip_grad')
     args = parser.parse_args()
     return args
+
+def args_to_config(args, config):
+    if args.epsilon is not None:
+        config.privacy.eps = args.epsilon
+    if args.delta is not None:
+        config.privacy.delta = args.delta
+    if args.model is not None:
+        config.model.name = args.model
+    if args.dataset is not None:
+        config.dataset.name = args.dataset
+    if args.batch_size is not None:
+        config.batch_size = args.batch_size
+    if args.img_size is not None:
+        config.img_size = args.img_size
+    if args.lr is not None:
+        config.optimizer.lr = args.lr
+    if args.epochs is not None:
+        config.epochs = args.epochs
+    if args.decay is not None:
+        decay = [int(item) for item in args.decay.split(',')]
+        config.scheduler.milestones = decay
+    if args.clip_grad is not None:
+        config.optimizer.clip_value = args.clip_grad
+    ## Set input channel
+    if config.dataset.name == 'cifar10':
+        config.dataset.channels = 3
+    else:
+        config.dataset.channels = 1
+    return config
+
 
 def main():
     args = argparser()
     with open(args.config) as f:
         config = yaml.safe_load(f)
     config = edict(config)
-
+    config = args_to_config(args, config)
+    print(f'Running {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.batch_size}')
     # Build Dataset
     train_loader, test_loader = dataloader(config)
+    config.q = config.batch_size / len(train_loader.dataset)
     config.len_epoch = len(train_loader)
     # Build Model
     model = build_model(config)
@@ -40,7 +85,7 @@ def main():
     # Build Criterion
     criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
     # Train
-    train(
+    train_acc, test_acc, eps, delta = train(
         config=config,
         train_loader=train_loader,
         test_loader=test_loader,
@@ -52,7 +97,13 @@ def main():
         clip_grad=clip_grad,
         scheduler=scheduler,
         )
-        
+    np.save(os.path.join('./results/', f'MNIST_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.batch_size}.npy'),
+            [train_acc, test_acc, eps, delta])
+    #  model.cpu()
+    #  del model
+    #  gc.collect()
+    #  torch.cuda.empty_cache()
+    return train_acc, test_acc, eps, delta 
 
 if __name__ == '__main__':
     main()

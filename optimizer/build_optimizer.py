@@ -20,30 +20,38 @@ class process_grad_batch():
 
     def __call__(self, params):
         if self.norm == 2:
-            n = params[0].grad_batch.shape[0]
-            grad_norm_list = torch.zeros(n).cuda()
             for p in params:
-                flat_g = p.grad_batch.reshape(n, -1)
-                current_norm_list = torch.norm(flat_g, dim=1)
-                grad_norm_list += torch.square(current_norm_list)
-            grad_norm_list = torch.sqrt(grad_norm_list)
-            scaling = self.clip_val/grad_norm_list
-            scaling[scaling>1] = 1
+                if hasattr(p, 'grad_batch'):
+                    n = p.grad_batch.shape[0]
+            #  grad_norm_list = torch.zeros(n).cuda()
+            #  for p in params:
+            #      if hasattr(p, 'grad_batch'):
+            #          flat_g = p.grad_batch.reshape(n, -1)
+            #          current_norm_list = torch.norm(flat_g, dim=1)
+            #          grad_norm_list += torch.square(current_norm_list)
+            #  grad_norm_list = torch.sqrt(grad_norm_list)
+            #  scaling = self.clip_val/grad_norm_list
+            #  scaling[scaling>1] = 1
 
             for p in params:
-                p_dim = len(p.shape)
-                scaling = scaling.view([n] + [1]*p_dim)
-                p.grad_batch *= scaling
-                p.grad = torch.mean(p.grad_batch, dim=0)
-                p.grad_batch.mul_(0.)
+                if hasattr(p, 'grad_batch'):
+                    flat_g = p.grad_batch.reshape(n, -1)
+                    scale = self.clip_val / torch.norm(flat_g, dim=1)
+                    scale[scale>1] = 1
+                    p_dim = len(p.shape)
+                    scaling = scale.view([n] + [1]*p_dim)
+                    p.grad_batch *= scaling
+                    p.grad = torch.mean(p.grad_batch, dim=0)
+                    p.grad_batch.mul_(0.)
         elif self.norm == 'infty':
 
             for p in params:
-                scale = self.clip_val / p.grad_batch.abs()
-                scale[scale>1] = 1
-                p.grad_batch *= scale
-                p.grad = torch.mean(p.grad_batch, dim=0)
-                p.grad_batch.mul_(0.)
+                if hasattr(p, 'grad_batch'):
+                    scale = self.clip_val / p.grad_batch.abs()
+                    scale[scale>1] = 1
+                    p.grad_batch *= scale
+                    p.grad = torch.mean(p.grad_batch, dim=0)
+                    p.grad_batch.mul_(0.)
         else:
             raise NotImplementedError
 
@@ -73,6 +81,9 @@ def build_optimizer(
                 T = config.epochs * config.len_epoch,
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
+                init_sigma = config.privacy.init_sigma,
+                interval = config.privacy.interval,
+                iterations = config.privacy.iterations,
                 )
         sanitizer = SANITIZER_SIGNDPSGD(
                 sigma = accountant.sigma,

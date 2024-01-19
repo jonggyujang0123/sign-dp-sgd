@@ -21,11 +21,16 @@ def dataloader(config):
                                                   transform = transform_test)
     elif config.dataset.name == 'cifar10':
         transform_train = transforms.Compose([
+            transforms.RandomCrop((config.dataset.img_size, config.dataset.img_size), padding=4),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))
+        ])
+        transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
             transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))
         ])
-        transform_test = transform_train
         dataset_train = torchvision.datasets.CIFAR10(root='./data',
                                                      train=True,
                                                      download=True,

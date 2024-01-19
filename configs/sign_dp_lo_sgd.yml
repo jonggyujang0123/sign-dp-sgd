@@ -3,34 +3,31 @@
 dataset:
   name: mnist
   type: image
-  img_size: 28
+  img_size: 32
   channels: 1
   num_classes: 10
 model:
   name: dense
 optimizer:
   name: SignDPLoSGD
-  lr: 0.003
+  lr: 0.0003
   clip_norm: 2
-  clip_val : 4.0
-  weight_decay: 0.0
+  clip_val : 4
+  weight_decay: 1.0e-5
   momentum: 0.0
 scheduler:
   name: MultiStepLR
-  milestones: [92, 97]
+  milestones: [16, 18]
   gamma: 0.3
 privacy:
-  eps: 8.0
-  delta: 1.0e-8
+  eps: 4.0
+  delta: 1.0e-5
   init_sigma: 10.0
   interval: 1.0
   iterations: 3
 
-epochs: 100
+epochs: 20
 device: 'cuda'  # Change this to 'cpu' if needed
 seed: 1
 num_workers: 1
-q: 0.005 # 300/60000
-batch_size: 300
-log_every: 20
-test_every: 20
+batch_size: 64

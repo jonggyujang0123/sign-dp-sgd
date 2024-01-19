@@ -1,7 +1,7 @@
 # Description: SignSGD optimizer
 import torch
 import math
-
+import numpy as np
 class SANITIZER_SIGNSGD():
     def __init__(self):
         pass

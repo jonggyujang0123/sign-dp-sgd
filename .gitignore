@@ -26,6 +26,9 @@ data/
 .installed.cfg
 *.egg
 MANIFEST
+results/*
+pretrained_weights/*
+
 
 # PyInstaller
 #  Usually these files are written by a python script from a template

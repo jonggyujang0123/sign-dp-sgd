@@ -50,6 +50,7 @@ class compute_rdp_lo_dpsgd():
         first_term = -math.log1p( math.exp(-G))
         second_term = (alpha - 1) * G
         third_term = self._log_add(0, -(1 + 2 * (alpha - 1) ) * G)
+        #  forth_term = math.log1p( math.exp(-G*(alpha-1)) )
         #  print("start")
         #  for i in range(1, self.numel, self.numel//3):
         #      _G = q / sigma / 2 / math.sqrt(i)
@@ -60,6 +61,7 @@ class compute_rdp_lo_dpsgd():
         #      print(i, (_first_term + _second_term + _third_term) * i)
         #  print("end")
         #  return (first_term + second_term + third_term) * self.numel / (alpha - 1)
+        #  return (forth_term) * self.numel / (alpha - 1)
         return (first_term + second_term + third_term) * self.numel / (alpha - 1)
 
     def __call__(self, q, sigma, steps, orders):
