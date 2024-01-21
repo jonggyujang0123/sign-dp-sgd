@@ -13,16 +13,16 @@ from optimizer.compute_rdp_lo_dpsgd import compute_rdp_lo_dpsgd
 #  from pyvacy.rdp_accountant_DPSGD import compute_rdp, get_privacy_spent
 #  from pyvacy.rdp_accountant_ import compute_rdp, get_privacy_spent
 
+
 class process_grad_batch():
     def __init__(self, norm=2, clip_val=1):
         self.norm = norm
         self.clip_val = clip_val
 
-    def __call__(self, params):
+    def __call__(self, grad):
         if self.norm == 2:
-            for p in params:
-                if hasattr(p, 'grad_batch'):
-                    n = p.grad_batch.shape[0]
+            #  for p in params:
+                #  n = p.shape[0]
             #  grad_norm_list = torch.zeros(n).cuda()
             #  for p in params:
             #      if hasattr(p, 'grad_batch'):
@@ -32,17 +32,26 @@ class process_grad_batch():
             #  grad_norm_list = torch.sqrt(grad_norm_list)
             #  scaling = self.clip_val/grad_norm_list
             #  scaling[scaling>1] = 1
+            #  param_updated = list()
+            #  for p in params:
+            n = grad.shape[0]
+            flat_g = grad.reshape(n, -1)
+            scale = self.clip_val / torch.norm(flat_g, dim=1)
+            scale[scale>1] = 1
+            p_dim = len(grad.shape)
+            scaling = scale.view([n] + [1]*(p_dim-1))
+            grad *= scaling
+            grad = torch.sum(grad, dim=0)
+            return grad
+                #  flat_g = p.reshape(n, -1)
+                #  scale = self.clip_val / torch.norm(flat_g, dim=1)
+                #  scale[scale>1] = 1
+                #  p_dim = len(p.shape)
+                #  scaling = scale.view([n] + [1]*(p_dim-1))
+                #  p *= scaling
+                #  p = torch.mean(p, dim=0)
+                #  param_updated.append(p)
 
-            for p in params:
-                if hasattr(p, 'grad_batch'):
-                    flat_g = p.grad_batch.reshape(n, -1)
-                    scale = self.clip_val / torch.norm(flat_g, dim=1)
-                    scale[scale>1] = 1
-                    p_dim = len(p.shape)
-                    scaling = scale.view([n] + [1]*p_dim)
-                    p.grad_batch *= scaling
-                    p.grad = torch.mean(p.grad_batch, dim=0)
-                    p.grad_batch.mul_(0.)
         elif self.norm == 'infty':
 
             for p in params:
@@ -54,7 +63,7 @@ class process_grad_batch():
                     p.grad_batch.mul_(0.)
         else:
             raise NotImplementedError
-
+        return param_updated
 
 
 def build_optimizer(
@@ -88,7 +97,7 @@ def build_optimizer(
         sanitizer = SANITIZER_SIGNDPSGD(
                 sigma = accountant.sigma,
                 clip_val = config.optimizer.clip_val,
-                batch_size = config.batch_size,
+                lot_size = config.lot_size,
                 )
     elif config.optimizer.name == 'SignDPLoSGD':
         accountant = dpsgd_accountant(
@@ -104,7 +113,7 @@ def build_optimizer(
         sanitizer = SANITIZER_SIGNDPLoSGD(
                 sigma = accountant.sigma,
                 clip_val = config.optimizer.clip_val,
-                batch_size = config.batch_size,
+                lot_size = config.lot_size,
                 )
     else:
         raise NotImplementedError

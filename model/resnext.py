@@ -5,7 +5,6 @@ See the paper "Aggregated Residual Transformations for Deep Neural Networks" for
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from backpack.custom_module.branching import Parallel, SumModule
 
 class Block(nn.Module):
     '''Grouped convolution block.'''

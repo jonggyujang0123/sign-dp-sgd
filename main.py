@@ -19,6 +19,7 @@ def argparser():
     parser.add_argument('--model', default=None, type=str, help='model name')
     parser.add_argument('--dataset', default=None, type=str, help='dataset name')
     parser.add_argument('--batch-size', default=None, type=int, help='batch size')
+    parser.add_argument('--lot-size', default=None, type=int, help='lot size')
     parser.add_argument('--img-size', default=None, type=int, help='image size')
     parser.add_argument('--lr', default=None, type=float, help='learning rate')
     parser.add_argument('--epochs', default=None, type=int, help='epochs')
@@ -39,11 +40,13 @@ def args_to_config(args, config):
     if args.batch_size is not None:
         config.batch_size = args.batch_size
     if args.img_size is not None:
-        config.img_size = args.img_size
+        config.dataset.img_size = args.img_size
     if args.lr is not None:
         config.optimizer.lr = args.lr
     if args.epochs is not None:
         config.epochs = args.epochs
+    if args.lot_size is not None:
+        config.lot_size = args.lot_size
     if args.decay is not None:
         decay = [int(item) for item in args.decay.split(',')]
         config.scheduler.milestones = decay
@@ -66,8 +69,8 @@ def main():
     print(f'Running {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.batch_size}')
     # Build Dataset
     train_loader, test_loader = dataloader(config)
-    config.q = config.batch_size / len(train_loader.dataset)
-    config.len_epoch = len(train_loader)
+    config.q = config.lot_size / len(train_loader.dataset)
+    config.len_epoch = int(len(train_loader.dataset) / config.lot_size)
     # Build Model
     model = build_model(config)
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)

@@ -2,8 +2,7 @@ import torch
 import torch.nn as nn
 from torch.hub import load_state_dict_from_url
 import torch.nn.functional as F
-from backpack.custom_module.branching import Parallel, SumModule
-
+#  from backpack.custom_module.branching import Parallel, SumModule
 
 __all__ = ['ResNet', 'resnet10', 'resnet18', 'resnet34', 'resnet50', 'resnet101']
 
@@ -11,43 +10,42 @@ __all__ = ['ResNet', 'resnet10', 'resnet18', 'resnet34', 'resnet50', 'resnet101'
 class BasicBlock(nn.Module):
     expansion = 1
 
-    def __init__(self, in_planes, planes, stride=1):
+    def __init__(self, in_planes, planes, stride=1, input_size=32):
         super(BasicBlock, self).__init__()
 
 
 
         self.conv1 = nn.Conv2d(
             in_planes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
-        #  self.bn1 = nn.BatchNorm2d(planes)
+        self.bn1 = nn.LayerNorm([planes, input_size, input_size])
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=1, padding=1, bias=False)
-        #  self.bn2 = nn.BatchNorm2d(planes)
+        self.bn2 = nn.LayerNorm([planes, input_size, input_size])
+        #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
 
         self.shortcut = nn.Sequential()
         if stride != 1 or in_planes != self.expansion*planes:
             self.shortcut = nn.Sequential(
                 nn.Conv2d(in_planes, self.expansion*planes,
                           kernel_size=1, stride=stride, bias=False),
-                #  nn.BatchNorm2d(self.expansion*planes),
+                #  nn.ReLU(),
+                nn.LayerNorm([self.expansion*planes, input_size, input_size]),
+                #  nn.BatchNorm2d(self.expansion*planes, track_running_stats=False),
             )
         self.main_module = nn.Sequential(
                 self.conv1,
-                #  self.bn1,
+                self.bn1,
                 nn.ReLU(),
                 self.conv2,
-                #  self.bn2,
-            )
-        self.shortcut_ =Parallel(
-                self.main_module,
-                self.shortcut,
-                merge_module=SumModule()
+                self.bn2,
             )
 
     def forward(self, x):
         #  out = F.relu(self.bn1(self.conv1(x)))
         #  out = self.bn2(self.conv2(out))
         #  out += self.shortcut(x)
-        out = self.shortcut_(x)
+        ou1 = self.main_module(x)
+        out = ou1 + self.shortcut(x)
         out = F.relu(out)
         return out
 
@@ -55,85 +53,92 @@ class BasicBlock(nn.Module):
 class Bottleneck(nn.Module):
     expansion = 4
 
-    def __init__(self, in_planes, planes, stride=1):
+    def __init__(self, in_planes, planes, stride=1, input_size=32):
         super(Bottleneck, self).__init__()
         self.conv1 = nn.Conv2d(in_planes, planes, kernel_size=1, bias=False)
-        #  self.bn1 = nn.BatchNorm2d(planes)
+        #  self.bn1 = nn.BatchNorm2d(planes, track_running_stats=False)
+        self.bn1 = nn.LayerNorm([planes, input_size, input_size])
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=stride, padding=1, bias=False)
-        #  self.bn2 = nn.BatchNorm2d(planes)
+        #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
+        self.bn2 = nn.LayerNorm([planes, input_size, input_size])
         self.conv3 = nn.Conv2d(planes, self.expansion *
                                planes, kernel_size=1, bias=False)
-        #  self.bn3 = nn.BatchNorm2d(self.expansion*planes)
+        #  self.bn3 = nn.BatchNorm2d(self.expansion*planes, track_running_stats=False)
+        self.bn3 = nn.LayerNorm([self.expansion*planes, input_size, input_size])
 
 
         self.main_module = nn.Sequential(
                 self.conv1,
-                #  self.bn1,
+                self.bn1,
                 nn.ReLU(),
                 self.conv2,
-                #  self.bn2,
+                self.bn2,
                 nn.ReLU(),
                 self.conv3,
-                #  self.bn3,
+                self.bn3,
             )
         self.shortcut = nn.Sequential()
         if stride != 1 or in_planes != self.expansion*planes:
             self.shortcut = nn.Sequential(
                 nn.Conv2d(in_planes, self.expansion*planes,
                           kernel_size=1, stride=stride, bias=False),
-                #  nn.BatchNorm2d(self.expansion*planes)
-            )
-        self.shortcut_ =Parallel(
-                self.main_module,
-                self.shortcut,
-                merge_module=SumModule()
+                #  nn.ReLU(),
+                nn.LayerNorm([self.expansion*planes, input_size, input_size]),
+                #  nn.BatchNorm2d(self.expansion*planes, track_running_stats=False)
             )
     def forward(self, x):
         #  out = F.relu(self.bn1(self.conv1(x)))
         #  out = F.relu(self.bn2(self.conv2(out)))
         #  out = self.bn3(self.conv3(out))
         #  out += self.shortcut(x)
-        out = self.shortcut_(x)
+        out1 = self.main_module(x)
+        out = out1 + self.shortcut(x)
         out = F.relu(out)
         return out
 
 
 class ResNet(nn.Module):
-    def __init__(self, block, num_blocks, num_classes=10, num_channel=3):
+    def __init__(self, block, num_blocks, num_classes=10, num_channel=3, input_size=32):
         super(ResNet, self).__init__()
         self.in_planes = 64
 
         self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
                                stride=1, padding=1, bias=False)
-        #  self.bn1 = nn.BatchNorm2d(64)
-        self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1)
-        self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2)
-        self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2)
-        self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2)
+        #  self.bn1 = nn.BatchNorm2d(64, track_running_stats=False)
+        self.bn1 = nn.LayerNorm([64, input_size, input_size])
+        self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
+        self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
+        self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
+        self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
         self.linear = nn.Linear(512*block.expansion, num_classes)
 
         # Initialize 
         self.init_weights()
 
-    def _make_layer(self, block, planes, num_blocks, stride):
+    def _make_layer(self, block, planes, num_blocks, stride, input_size):
         strides = [stride] + [1]*(num_blocks-1)
         layers = []
         for stride in strides:
-            layers.append(block(self.in_planes, planes, stride))
+            layers.append(block(self.in_planes, planes, stride, input_size))
             self.in_planes = planes * block.expansion
         return nn.Sequential(*layers)
 
     def init_weights(self):
         for m in self.modules():
             if isinstance(m, nn.Conv2d):
-                nn.init.kaiming_normal_(m.weight.data, mode='fan_out', nonlinearity='relu')
-            elif isinstance(m, nn.BatchNorm2d):
-                m.weight.data.fill_(1)
+                nn.init.kaiming_normal_(m.weight.data, mode='fan_out')
+                if m.bias is not None:
+                    m.bias.data.zero_()
+            elif isinstance(m, nn.Linear):
+                nn.init.normal_(m.weight.data, mean=0, std=0.001)
                 m.bias.data.zero_()
+            #  elif isinstance(m, nn.BatchNorm2d):
+            #      m.weight.data.fill_(1)
+            #      m.bias.data.zero_()
     def forward(self, x):
-        #  out = F.relu(self.bn1(self.conv1(x)))
-        out = F.relu(self.conv1(x))
+        out = F.relu(self.bn1(self.conv1(x)))
+        #  out = F.relu(self.conv1(x))
         out = self.layer1(out)
         out = self.layer2(out)
         out = self.layer3(out)

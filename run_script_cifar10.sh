@@ -31,7 +31,7 @@ EPS="
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet10 --epochs 200 --epsilon $eps --clip-grad 3.0
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epochs 200 --epsilon $eps --clip-grad 3.0 --decay "80,120" --lr 0.0003
 		done
 	done
 fi
@@ -43,12 +43,12 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model resnet18 --clip-grad 3.0 --lr 0.001 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model resnet34 --clip-grad 3.0 --batch-size 32 --lr 0.001
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg11 --clip-grad 3.0 --lr 0.001
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg13 --clip-grad 3.0 --lr 0.001
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg16 --clip-grad 3.0 --lr 0.001
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg19 --clip-grad 3.0 --lr 0.001
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model ViT_B_16 --batch-size 8 --img-size 224 --clip-grad 3.0 --lr 0.001
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model resnet11 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model resnet34 --clip-grad 3.0 --batch-size 32 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg11 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg13 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg16 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg19 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model ViT_B_16 --batch-size 8 --img-size 224 --clip-grad 3.0 --lr 0.0003 --decay "80,120"
 	done
 fi
