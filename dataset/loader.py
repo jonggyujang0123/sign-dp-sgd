@@ -21,8 +21,8 @@ def dataloader(config):
                                                   transform = transform_test)
     elif config.dataset.name == 'cifar10':
         transform_train = transforms.Compose([
-            transforms.RandomCrop((config.dataset.img_size, config.dataset.img_size), padding=4),
-            transforms.RandomHorizontalFlip(),
+            transforms.RandomCrop((config.dataset.img_size, config.dataset.img_size), padding=4) if config.dataset.img_size == 32 else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)),
+            #  transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
             #  transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))

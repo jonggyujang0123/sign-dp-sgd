@@ -42,7 +42,6 @@ echo "==================== epsilon =============="
 echo "==============================================="
 
 EPS="
-0.1
 0.2
 0.3
 0.4
@@ -86,6 +85,6 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model ViT_B_16 --batch-size 5 --img-size 224
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT_B_16 --batch-size 5 --img-size 224
 	done
 fi

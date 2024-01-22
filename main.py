@@ -24,6 +24,7 @@ def argparser():
     parser.add_argument('--lr', default=None, type=float, help='learning rate')
     parser.add_argument('--epochs', default=None, type=int, help='epochs')
     parser.add_argument('--decay', default=None, type=str, help='decay')
+    parser.add_argument('--gamma', default=None, type=float, help='gamma')
     parser.add_argument('--clip-grad', default=None, type=float, help='clip_grad')
     args = parser.parse_args()
     return args
@@ -47,6 +48,8 @@ def args_to_config(args, config):
         config.epochs = args.epochs
     if args.lot_size is not None:
         config.lot_size = args.lot_size
+    if args.gamma is not None:
+        config.scheduler.gamma = args.gamma
     if args.decay is not None:
         decay = [int(item) for item in args.decay.split(',')]
         config.scheduler.milestones = decay
@@ -66,7 +69,7 @@ def main():
         config = yaml.safe_load(f)
     config = edict(config)
     config = args_to_config(args, config)
-    print(f'Running {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.batch_size}')
+    print(f'Running {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}')
     # Build Dataset
     train_loader, test_loader = dataloader(config)
     config.q = config.lot_size / len(train_loader.dataset)
@@ -100,8 +103,9 @@ def main():
         clip_grad=clip_grad,
         scheduler=scheduler,
         )
-    np.save(os.path.join('./results/', f'MNIST_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.batch_size}.npy'),
+    np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}.npy'),
             [train_acc, test_acc, eps, delta])
+    print(f'Saved File: {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}.npy')
     #  model.cpu()
     #  del model
     #  gc.collect()

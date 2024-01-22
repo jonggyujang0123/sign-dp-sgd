@@ -22,7 +22,7 @@ scheduler:
 privacy:
   eps: 4.0
   delta: 1.0e-5
-  init_sigma: 30.0
+  init_sigma: 100.0
   interval: 1.0
   iterations: 3
 
@@ -30,4 +30,5 @@ epochs: 20
 device: 'cuda'  # Change this to 'cpu' if needed
 seed: 1
 num_workers: 1
-batch_size: 64
+batch_size: 50
+lot_size: 250
