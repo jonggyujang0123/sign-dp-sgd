@@ -1,3 +1,5 @@
+import torch
+
 class AverageMeter:
     """
     Class to be an average meter for any average metric like loss, accuracy, etc..
@@ -35,20 +37,38 @@ class Accuracy:
     def __init__(self):
         self.correct = 0
         self.total = 0
+        self.TP = 0
+        self.TN = 0
+        self.FP = 0
+        self.FN = 0
 
     def reset(self):
         self.correct = 0
         self.total = 0
-
+        self.TP = 0
+        self.TN = 0
+        self.FP = 0
+        self.FN = 0
+        
     def update(self, pred, target, f1=False):
         if f1:
-            TP = (pred * target).sum(dim=1)
-            TN = ((1 - pred) * (1 - target)).sum(dim=1)
-            FP = (pred * (1 - target)).sum(dim=1)
-            FN = ((1 - pred) * target).sum(dim=1)
-            F1 = 2 * TP / (2 * TP + FP + FN)
+            pred = pred.detach()
+            target = target.detach()
+            pred = torch.cat([pred, (1-pred).prod(dim=1, keepdim=True)], dim=1)
+            target = torch.cat([target, (1-target).prod(dim=1, keepdim=True)], dim=1)
             
-            self.correct += F1.sum().item()
+            num = target.size(1)
+            self.TP += (pred * target).sum().item()
+            self.TN += ((1 - pred) * (1 - target)).sum().item()
+            self.FP += (pred * (1 - target)).sum().item()
+            self.FN += ((1 - pred) * target).sum().item()
+            # TP = (pred * target).sum()
+            # TN = ((1 - pred) * (1 - target)).sum()
+            # FP = (pred * (1 - target)).sum()
+            # FN = ((1 - pred) * target).sum()
+            # F1 = 2 * TP / (2 * TP + FP + FN + 1e-4) * (TN < num)
+            # precision = self.TP / (self.TP + self.FP + 1e-4)
+            # self.correct += F1.sum().item()
             # self.correct += pred.eq(target.view_as(pred)).sum().item()
         else:
             target = target.flatten()
@@ -58,4 +78,10 @@ class Accuracy:
 
     @property
     def acc(self):
-        return 100. * self.correct / self.total
+        if self.correct == 0:
+            precision = (self.TP) / (self.FP + self.TP + 1e-4)
+            recall = (self.TP) / (self.FN + self.TP + 1e-4)
+            return 100. * 2 * precision * recall / (precision + recall + 1e-4)
+            # return precision * 100.
+        else:
+            return 100. * self.correct / self.total

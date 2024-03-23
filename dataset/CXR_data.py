@@ -69,8 +69,8 @@ class CXRDataset(Dataset):
         img = Image.open(img_path).convert('RGB')
         label = np.zeros((self.n_classes), dtype=int)
         for pathology in df['Finding Labels'].split('|'):
-            if pathology in self.pathology_list:
-                label[np.where(self.pathology_list == pathology)[0][0]] = 1
+            ind = np.where(self.pathology_list == pathology)[0]
+            label[ind] = 1
         if self.transform:
             img = self.transform(img)
         return img, label
