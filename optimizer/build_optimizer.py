@@ -52,18 +52,16 @@ class process_grad_batch():
                 #  p = torch.mean(p, dim=0)
                 #  param_updated.append(p)
 
-        elif self.norm == 'infty':
-
-            for p in params:
-                if hasattr(p, 'grad_batch'):
-                    scale = self.clip_val / p.grad_batch.abs()
-                    scale[scale>1] = 1
-                    p.grad_batch *= scale
-                    p.grad = torch.mean(p.grad_batch, dim=0)
-                    p.grad_batch.mul_(0.)
+        # elif self.norm == 'infty':
+            # for p in params:
+            #     if hasattr(p, 'grad_batch'):
+            #         scale = self.clip_val / p.grad_batch.abs()
+            #         scale[scale>1] = 1
+            #         p.grad_batch *= scale
+            #         p.grad = torch.mean(p.grad_batch, dim=0)
+            #         p.grad_batch.mul_(0.)
         else:
             raise NotImplementedError
-        return param_updated
 
 
 def build_optimizer(
