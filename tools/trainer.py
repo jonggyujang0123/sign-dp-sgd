@@ -37,11 +37,11 @@ def evaluate(config, model, criterion, test_loader):
     test_acc = Accuracy()
     for data, target in test_loader:
         data, target = data.to(config.device), target.to(config.device)
-        if config.dataset.name == 'celeba':
+        if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
             target = target.float()
         output = model(data)
         test_loss.update(criterion(output, target).item(), data.size(0))
-        if config.dataset.name == 'celeba':
+        if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
             pred = (output > 0.0).float()
         else:
             pred = output.argmax(dim=1, keepdim=True)
@@ -97,7 +97,7 @@ def train(
         for step in tepoch:
             data, target = next(loader)
             data, target = data.to(config.device), target.to(config.device)
-            if config.dataset.name == 'celeba':
+            if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
                 target = target.float()
             optimizer.zero_grad()
             output = model(data)
@@ -118,7 +118,7 @@ def train(
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
-            if config.dataset.name == 'celeba':
+            if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
                 pred = (output > 0.0).float()
             else:
                 pred = output.argmax(dim=1, keepdim=True)
