@@ -43,9 +43,11 @@ def evaluate(config, model, criterion, test_loader):
         test_loss.update(criterion(output, target).item(), data.size(0))
         if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
             pred = (output > 0.0).float()
+            test_acc.update(pred, target, f1=True)
         else:
             pred = output.argmax(dim=1, keepdim=True)
-        test_acc.update(pred, target)
+            test_acc.update(pred, target)
+        
     return test_loss.avg, test_acc.acc
 
 
@@ -120,9 +122,12 @@ def train(
             train_loss.update(step_loss, data.size(0))
             if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
                 pred = (output > 0.0).float()
+                # print(pred.shape)
+                # print(target.shape)
+                train_acc.update(pred, target, f1=True)
             else:
                 pred = output.argmax(dim=1, keepdim=True)
-            train_acc.update(pred, target)
+                train_acc.update(pred, target)
 
             tepoch.set_postfix({'train_loss': train_loss.avg, 'train_acc': train_acc.acc})
 

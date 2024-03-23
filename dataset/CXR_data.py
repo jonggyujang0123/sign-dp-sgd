@@ -26,11 +26,14 @@ class CXRDataset(Dataset):
         self.labels = self.labels[self.labels["Image Index"].isin(self.list_init)]
         self.labels['folder'] = None
         for i in tqdm(range(len(self.labels))):
-            for k in range(1,13):
+            for k in range(1,14):
                 if os.path.exists(os.path.join(self.data_dir, 'images_'+str(k).zfill(3), 'images', self.labels.iloc[i]['Image Index'])):
-                    self.labels.at[i, 'folder'] = str(k).zfill(3)
+                    self.labels.iloc[i, self.labels.columns.get_loc('folder')] = str(k).zfill(3)
                     # print(self.labels.iloc[i]['folder'])
+                    # print(os.path.join(self.data_dir, 'images_'+str(k).zfill(3), 'images', self.labels.iloc[i]['Image Index']))
                     break
+                if k==13:
+                    print('Error: Image not found')
                 
         # label = np.zeros((len(self.pathology_list)), dtype=int)
         # filtered_df = self.labels[self.labels["Image Index"] == img_name]

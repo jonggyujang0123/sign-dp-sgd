@@ -62,6 +62,7 @@ def dataloader(config):
                                     split='test',
                                     transform=transform_test,
                                     n_classes = config.dataset.num_classes)
+        dataset_train = torch.utils.data.Subset(dataset_train, range(0, 60000))
     elif config.dataset.name == 'celeba':
         transform_train = transforms.Compose([
             transforms.CenterCrop((160, 160)),
