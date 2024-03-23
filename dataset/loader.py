@@ -79,7 +79,7 @@ def dataloader(config):
                                                          download=True,
                                                          split='train'
                                                          )
-        dataset_train = torch.utils.data.Subset(dataset_train, range(0, 100000))
+        dataset_train = torch.utils.data.Subset(dataset_train, range(0, 60000))
         dataset_test = torchvision.datasets.CelebA(root='./data',
                                                         split='test',
                                                         download=True,
