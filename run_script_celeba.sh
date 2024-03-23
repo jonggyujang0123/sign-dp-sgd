@@ -49,12 +49,12 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet18 --img-size 128 --lot-size 400 --batch-size 25 --lr 0.001 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet34 --img-size 128 --lot-size 400 --batch-size 25 --lr 0.001 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet50 --img-size 128 --lot-size 400 --batch-size 25 --lr 0.001 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg13 --img-size 128 --lot-size 400 --batch-size 25 --lr 0.0003 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg16 --img-size 128 --lot-size 400 --batch-size 25 --lr 0.0003 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg19  --img-size 128 --lot-size 400 --batch-size 50 --lr 0.0003 --decay "8"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 5 --model ViT_B_16 --img-size 224 --lot-size 400 --batch-size 5 --decay "4" --gamma 0.31 --lr 0.001
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet18 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet34 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet50 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg13 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.0003 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg16 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.0003 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg19  --img-size 128 --lot-size 300 --batch-size 25 --lr 0.0003 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 5 --model ViT_B_16 --img-size 224 --lot-size 300 --batch-size 5 --decay "4" --gamma 0.31 --lr 0.001
 	done
 fi
