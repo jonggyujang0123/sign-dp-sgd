@@ -47,6 +47,7 @@ class Accuracy:
             FP = (pred * (1 - target)).sum(dim=1)
             FN = ((1 - pred) * target).sum(dim=1)
             F1 = 2 * TP / (2 * TP + FP + FN)
+            
             self.correct += F1.sum().item()
             # self.correct += pred.eq(target.view_as(pred)).sum().item()
         else:
