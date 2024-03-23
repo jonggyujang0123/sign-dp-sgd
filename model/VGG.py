@@ -52,9 +52,9 @@ cfg = {
 
 
 class VGG(nn.Module):
-    def __init__(self, vgg_name, num_classes=10, num_channel=3):
+    def __init__(self, vgg_name, num_classes=10, num_channel=3, input_size=32):
         super(VGG, self).__init__()
-        self.input_size = 32
+        self.input_size = input_size
         self.input_channel = num_channel
         self.features = self._make_layers(cfg[vgg_name])
         self.classifier = nn.Linear(512, num_classes)
@@ -80,7 +80,7 @@ class VGG(nn.Module):
                     nn.ReLU(),
                 ]
                 in_channels = x
-        layers += [nn.AvgPool2d(kernel_size=1, stride=1)]
+        layers += [nn.AvgPool2d(kernel_size=self.input_size, stride=self.input_size)]
         return nn.Sequential(*layers)
     def init_weights(self):
         for m in self.modules():
@@ -95,17 +95,17 @@ class VGG(nn.Module):
                 m.weight.data.fill_(1)
                 m.bias.data.zero_()
 
-def VGG19(num_classes=10, num_channel=3):
-    return VGG("VGG19", num_classes, num_channel)
+def VGG19(num_classes=10, num_channel=3, input_size=32):
+    return VGG("VGG19", num_classes, num_channel, input_size)
 
-def VGG16(num_classes=10, num_channel=3):
-    return VGG("VGG16", num_classes, num_channel)
+def VGG16(num_classes=10, num_channel=3, input_size=32):
+    return VGG("VGG16", num_classes, num_channel, input_size)
 
-def VGG13(num_classes=10, num_channel=3):
-    return VGG("VGG13", num_classes, num_channel)
+def VGG13(num_classes=10, num_channel=3, input_size=32):
+    return VGG("VGG13", num_classes, num_channel, input_size)
 
-def VGG11(num_classes=10, num_channel=3):
-    return VGG("VGG11", num_classes, num_channel)
+def VGG11(num_classes=10, num_channel=3, input_size=32):
+    return VGG("VGG11", num_classes, num_channel, input_size)
 
 
 def test():

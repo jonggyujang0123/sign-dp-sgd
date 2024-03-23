@@ -37,9 +37,14 @@ def evaluate(config, model, criterion, test_loader):
     test_acc = Accuracy()
     for data, target in test_loader:
         data, target = data.to(config.device), target.to(config.device)
+        if config.dataset.name == 'celeba':
+            target = target.float()
         output = model(data)
         test_loss.update(criterion(output, target).item(), data.size(0))
-        pred = output.argmax(dim=1, keepdim=True)
+        if config.dataset.name == 'celeba':
+            pred = (output > 0.0).float()
+        else:
+            pred = output.argmax(dim=1, keepdim=True)
         test_acc.update(pred, target)
     return test_loss.avg, test_acc.acc
 
@@ -81,6 +86,7 @@ def train(
     Steps = len(train_loader)
     lot_grads = [torch.zeros_like(param).to(config.device) for param in model.parameters()]
     for epoch in range(config.epochs):
+        # test_loss, test_acc = evaluate(config, model, criterion, test_loader)
         train_loss.reset()
         train_acc.reset()
         loader = iter(train_loader)
@@ -91,6 +97,8 @@ def train(
         for step in tepoch:
             data, target = next(loader)
             data, target = data.to(config.device), target.to(config.device)
+            if config.dataset.name == 'celeba':
+                target = target.float()
             optimizer.zero_grad()
             output = model(data)
             loss = criterion(output, target)
@@ -110,7 +118,10 @@ def train(
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
-            pred = output.argmax(dim=1, keepdim=True)
+            if config.dataset.name == 'celeba':
+                pred = (output > 0.0).float()
+            else:
+                pred = output.argmax(dim=1, keepdim=True)
             train_acc.update(pred, target)
 
             tepoch.set_postfix({'train_loss': train_loss.avg, 'train_acc': train_acc.acc})

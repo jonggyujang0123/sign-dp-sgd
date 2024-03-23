@@ -103,15 +103,30 @@ class ResNet(nn.Module):
         super(ResNet, self).__init__()
         self.in_planes = 64
 
-        self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
-                               stride=1, padding=1, bias=False)
+        if input_size == 32:
+            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
+                                   stride=1, padding=1, bias=False)
+            self.bn1 = nn.LayerNorm([64, input_size, input_size])
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
+            self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
+        else:
+            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
+                                   stride=2, padding=3, bias=False)
+            self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=2, input_size=input_size//4)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//8)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//16)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//32)
+            self.linear = nn.Linear(512*block.expansion, num_classes)
         #  self.bn1 = nn.BatchNorm2d(64, track_running_stats=False)
-        self.bn1 = nn.LayerNorm([64, input_size, input_size])
-        self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
-        self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
-        self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
-        self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
-        self.linear = nn.Linear(512*block.expansion, num_classes)
+        
+        if input_size == 32 or 128:
+            self.avg_pool = nn.AvgPool2d(4,4)
+        else:
+            self.avg_pool = nn.AvgPool2d(7,7)
 
         # Initialize 
         self.init_weights()
@@ -143,34 +158,34 @@ class ResNet(nn.Module):
         out = self.layer2(out)
         out = self.layer3(out)
         out = self.layer4(out)
-        out = F.avg_pool2d(out, 4)
+        out = self.avg_pool(out)
         out = out.view(out.size(0), -1)
         out = self.linear(out)
         return out
 
 
 
-def ResNet10(num_classes=10, num_channel=3):
-    return ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel)
+def ResNet10(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
-def ResNet18(num_classes=10, num_channel=3):
-    return ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel)
-
-
-def ResNet34(num_classes=10, num_channel=3):
-    return ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel)
+def ResNet18(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
 
-def ResNet50(num_classes=10, num_channel=3):
-    return ResNet(Bottleneck, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel)
+def ResNet34(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
 
-def ResNet101(num_classes=10, num_channel=3):
-    return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel)
+def ResNet50(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(Bottleneck, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
 
-def ResNet152(num_classes=10, num_channel=3):
-    return ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel)
+def ResNet101(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+
+
+def ResNet152(num_classes=10, num_channel=3, input_size=32):
+    return ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
 
 def test():

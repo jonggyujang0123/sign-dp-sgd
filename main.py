@@ -56,10 +56,16 @@ def args_to_config(args, config):
     if args.clip_grad is not None:
         config.optimizer.clip_value = args.clip_grad
     ## Set input channel
-    if config.dataset.name == 'cifar10':
+    if config.dataset.name in ['cifar10', 'celeba']:
         config.dataset.channels = 3
     else:
         config.dataset.channels = 1
+    
+    
+    if config.dataset.name == 'fer2013':
+        config.dataset.num_classes = 7
+    elif config.dataset.name == 'celeba':
+        config.dataset.num_classes = 40
     return config
 
 
@@ -89,7 +95,10 @@ def main():
         print(f'The value of sigma is {accountant.sigma* math.pi / math.sqrt(3)}')
     
     # Build Criterion
-    criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
+    if config.dataset.name == 'celeba':
+        criterion = torch.nn.BCEWithLogitsLoss(weight=None, size_average=None, reduce=None, reduction='sum', pos_weight=None)
+    else:
+        criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
     # Train
     train_acc, test_acc, eps, delta = train(
         config=config,

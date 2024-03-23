@@ -41,6 +41,8 @@ class Accuracy:
         self.total = 0
 
     def update(self, pred, target):
+        target = target.flatten()
+        pred = pred.flatten()
         self.correct += pred.eq(target.view_as(pred)).sum().item()
         self.total += target.size(0)
 

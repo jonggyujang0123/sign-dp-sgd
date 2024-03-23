@@ -34,71 +34,81 @@ def build_model(config):
         model = ResNet10(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'resnet18':
         model = ResNet18(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'resnet34':
         model = ResNet34(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'resnet50':
         model = ResNet50(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'resnet101':
         model = ResNet101(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'resnet152':
         model = ResNet152(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
-    elif config.model.name == 'resnext29_2x64d':
-        model = ResNeXt29_2x64d(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                ).to(config.device)
-    elif config.model.name == 'resnext29_4x64d':
-        model = ResNeXt29_4x64d(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                ).to(config.device)
-    elif config.model.name == 'resnext29_8x64d':
-        model = ResNeXt29_8x64d(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                ).to(config.device)
-    elif config.model.name == 'resnext29_32x4d':
-        model = ResNeXt29_32x4d(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                ).to(config.device)
+    # elif config.model.name == 'resnext29_2x64d':
+    #     model = ResNeXt29_2x64d(
+    #             num_channel = config.dataset.channels,
+    #             num_classes = config.dataset.num_classes,
+    #             ).to(config.device)
+    # elif config.model.name == 'resnext29_4x64d':
+    #     model = ResNeXt29_4x64d(
+    #             num_channel = config.dataset.channels,
+    #             num_classes = config.dataset.num_classes,
+    #             ).to(config.device)
+    # elif config.model.name == 'resnext29_8x64d':
+    #     model = ResNeXt29_8x64d(
+    #             num_channel = config.dataset.channels,
+    #             num_classes = config.dataset.num_classes,
+    #             ).to(config.device)
+    # elif config.model.name == 'resnext29_32x4d':
+    #     model = ResNeXt29_32x4d(
+    #             num_channel = config.dataset.channels,
+    #             num_classes = config.dataset.num_classes,
+    #             ).to(config.device)
     elif config.model.name == 'vgg11':
         model = VGG11(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'vgg13':
         model = VGG13(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'vgg16':
         model = VGG16(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'vgg19':
         model = VGG19(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
+                input_size = config.dataset.img_size,
                 ).to(config.device)
     elif config.model.name == 'ViT_B_16':
         model = setup_ViT(config).to(config.device)
