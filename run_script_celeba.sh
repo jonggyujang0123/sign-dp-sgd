@@ -49,7 +49,7 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-\		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet18 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet18 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet34 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model resnet50 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.001 --decay "8"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 10 --model vgg13 --img-size 128 --lot-size 300 --batch-size 25 --lr 0.0003 --decay "8"
