@@ -44,6 +44,7 @@ def dataloader(config):
                                                     transform = transform_test)
     elif config.dataset.name == 'chest':
         transform = transforms.Compose([
+            transforms.CenterCrop((224, 224)),
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
             transforms.Normalize((0.5), (0.5)),
@@ -78,6 +79,7 @@ def dataloader(config):
                                                          download=True,
                                                          split='train'
                                                          )
+        dataset_train = torch.utils.data.Subset(dataset_train, range(0, 100000))
         dataset_test = torchvision.datasets.CelebA(root='./data',
                                                         split='test',
                                                         download=True,
@@ -87,8 +89,8 @@ def dataloader(config):
     if config.dataset.name == 'chest':
         train = torch.utils.data.DataLoader(dataset_train,
                                             batch_size=config.batch_size,
-                                            shuffle=False,
-                                            sampler=ImbalancedDatasetSampler(dataset_train),
+                                            shuffle=True,
+                                            # sampler=ImbalancedDatasetSampler(dataset_train),
                                             num_workers=config.num_workers)
         test = torch.utils.data.DataLoader(dataset_test,
                                         batch_size=config.batch_size,
