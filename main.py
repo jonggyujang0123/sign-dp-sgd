@@ -56,7 +56,7 @@ def args_to_config(args, config):
     if args.clip_grad is not None:
         config.optimizer.clip_value = args.clip_grad
     ## Set input channel
-    if config.dataset.name in ['cifar10', 'celeba']:
+    if config.dataset.name in ['cifar10', 'celeba', 'chest']:
         config.dataset.channels = 3
     else:
         config.dataset.channels = 1
@@ -66,6 +66,8 @@ def args_to_config(args, config):
         config.dataset.num_classes = 7
     elif config.dataset.name == 'celeba':
         config.dataset.num_classes = 40
+    elif config.dataset.name == 'chest':
+        config.dataset.num_classes = 8
     return config
 
 

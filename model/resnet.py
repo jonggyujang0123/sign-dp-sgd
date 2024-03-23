@@ -57,7 +57,7 @@ class Bottleneck(nn.Module):
         super(Bottleneck, self).__init__()
         self.conv1 = nn.Conv2d(in_planes, planes, kernel_size=1, bias=False)
         #  self.bn1 = nn.BatchNorm2d(planes, track_running_stats=False)
-        self.bn1 = nn.LayerNorm([planes, input_size, input_size])
+        self.bn1 = nn.LayerNorm([planes, input_size*stride, input_size*stride])
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=stride, padding=1, bias=False)
         #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
@@ -129,7 +129,9 @@ class ResNet(nn.Module):
             self.avg_pool = nn.AvgPool2d(7,7)
 
         # Initialize 
+        # if input_size == 32 or 128:
         self.init_weights()
+        
 
     def _make_layer(self, block, planes, num_blocks, stride, input_size):
         strides = [stride] + [1]*(num_blocks-1)

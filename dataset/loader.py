@@ -84,11 +84,11 @@ def dataloader(config):
                                                         transform=transform_test)
     else:
         raise ValueError('Unknown dataset')
-    if config.dataset.name == 'fer2013':
+    if config.dataset.name == 'chest':
         train = torch.utils.data.DataLoader(dataset_train,
                                             batch_size=config.batch_size,
-                                            shuffle=True,
-                                            # sampler=ImbalancedDatasetSampler(dataset_train),
+                                            shuffle=False,
+                                            sampler=ImbalancedDatasetSampler(dataset_train),
                                             num_workers=config.num_workers)
         test = torch.utils.data.DataLoader(dataset_test,
                                         batch_size=config.batch_size,
