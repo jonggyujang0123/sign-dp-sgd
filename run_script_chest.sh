@@ -37,7 +37,7 @@ EPS="
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet18 --dataset chest14 --epochs 10 --lot-size 300 --epsilon $eps --img-size 224 --batch-size 60 --lr 0.001 --clip-grad 3.0 --decay "8"
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet18 --dataset chest8 --epochs 10 --lot-size 300 --epsilon $eps --img-size 128 --batch-size 60 --lr 0.001 --clip-grad 3.0 --decay "8"
 		done
 	done
 fi
