@@ -108,9 +108,9 @@ def dataloader(config):
             transforms.ToTensor(),
             transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
         ])
-        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/dataset2-master/images/TRAIN',
+        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/blood-cells/dataset2-master/dataset2-master/images/TRAIN',
                                                          transform=transform_train)
-        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/dataset2-master/images/TEST',
+        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/blood-cells/dataset2-master/dataset2-master/images/TEST',
                                                         transform=transform_test)
     
     elif config.dataset.name == 'brain':

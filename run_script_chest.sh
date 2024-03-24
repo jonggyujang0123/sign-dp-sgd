@@ -48,12 +48,12 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model resnet18 --img-size 224 --lot-size 250 --batch-size 50 --lr 0.001 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model resnet34 --img-size 224 --lot-size 250 --batch-size 50 --lr 0.001 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model resnet50 --img-size 224 --lot-size 250 --batch-size 50 --lr 0.001 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model vgg13 --img-size 224 --lot-size 250 --batch-size 50 --lr 0.0003 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model vgg16 --img-size 224 --lot-size 250 --batch-size 50 --lr 0.0003 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 30 --model vgg19  --img-size 224 --lot-size 250 --batch-size 50 --lr 0.0003 --decay "24, 27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest8 --epochs 5 --model ViT_B_16 --img-size 224 --lot-size 250 --batch-size 5 --decay "4" --gamma 0.31 --lr 0.001
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model resnet18 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model resnet34 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model resnet50 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model vgg13 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.0003 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model vgg16 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.0003 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 30 --model vgg19  --img-size 224 --lot-size 50 --batch-size 50 --lr 0.0003 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 5 --model ViT_B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
 	done
 fi
