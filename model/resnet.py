@@ -132,7 +132,7 @@ class ResNet(nn.Module):
         else:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
                                    stride=2, padding=3, bias=False)
-            self.bn1 = nn.LayerNorm([64, input_si/ze//2, input_size//2])
+            self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
             # self.bn1 = nn.InstanceNorm2d(64)
             self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=2, input_size=input_size//4, layer_norm=True)
             self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//8, layer_norm=True)
