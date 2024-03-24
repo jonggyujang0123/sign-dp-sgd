@@ -27,7 +27,6 @@ echo "==================== epsilon =============="
 echo "==============================================="
 
 EPS="
-0.25
 0.5
 1.0
 2.0
@@ -54,7 +53,7 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model resnet34 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.85
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model resnet50 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.85
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-B_32 --img-size 224 --lot-size 50 --batch-size 10 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-B_32 --img-size 224 --lot-size 50 --batch-size 10 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-L_16 --img-size 224 --lot-size 50 --batch-size 2 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
 	done
 fi
