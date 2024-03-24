@@ -41,8 +41,18 @@ download checkpoints from Google's official pretrained weights
 Example:
 ```
 mkdir pretrained_weights
+
+wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_32.npz
+mv ViT-B_32.npz pretrained_weights/
+
 wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_16.npz
 mv ViT-B_16.npz pretrained_weights/
+
+wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-L_16.npz
+mv ViT-L_16.npz pretrained_weights/
+
+
+
 ```
 
 Download kaggle dataset at https://www.kaggle.com/datasets/msambare/fer2013/code?datasetId=786787&sortBy=voteCount

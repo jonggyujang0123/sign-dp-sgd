@@ -382,6 +382,11 @@ def get_testing():
     config.representation_size = None
     return config
 
+def get_b8_config():
+    """Returns the ViT-B/32 configuration."""
+    config = get_b16_config()
+    config.patches.size = (8, 8)
+    return config
 
 def get_b16_config():
     """Returns the ViT-B/16 configuration."""
@@ -457,6 +462,7 @@ def get_h14_config():
 
 
 CONFIGS = {
+    'ViT-B_8': get_b8_config(),  
     'ViT-B_16': get_b16_config(),
     'ViT-B_32': get_b32_config(),
     'ViT-L_16': get_l16_config(),
@@ -469,10 +475,11 @@ CONFIGS = {
 
 def setup_ViT(config):
     # Prepare model
-    configuration_ViT = CONFIGS['ViT-B_16']
+    configuration_ViT = CONFIGS[config.model.name]
+
     num_classes = config.dataset.num_classes
     model = VisionTransformer(configuration_ViT, config.dataset.img_size, zero_head=True, num_classes=num_classes)
-    model.load_from(np.load(args.pretrained_dir))
+    model.load_from(np.load(f'./pretrained_weights/{config.model.name}.npz'))
     #  model.to(config.device)
     #  num_params = count_parameters(model)
 

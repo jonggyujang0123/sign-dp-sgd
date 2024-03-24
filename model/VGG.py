@@ -121,10 +121,11 @@ def VGG19(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         return VGG("VGG19", num_classes, num_channel, input_size)
     else:
-        model = torchvision.models.vgg19(pretrained=False, num_classes=num_classes)
+        model = torchvision.models.vgg19(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        model.classifier[6] = nn.Linear(4096, num_classes)
         return model 
     return VGG("VGG19", num_classes, num_channel, input_size)
 
@@ -132,10 +133,11 @@ def VGG16(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         return VGG("VGG16", num_classes, num_channel, input_size)
     else:
-        model = torchvision.models.vgg16(pretrained=False, num_classes=num_classes)
+        model = torchvision.models.vgg16(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        model.classifier[6] = nn.Linear(4096, num_classes)
         return model 
     # return VGG("VGG16", num_classes, num_channel, input_size)
 
@@ -143,10 +145,11 @@ def VGG13(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         return VGG("VGG13", num_classes, num_channel, input_size)
     else:
-        model = torchvision.models.vgg13(pretrained=False, num_classes=num_classes)
+        model = torchvision.models.vgg13(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        model.classifier[6] = nn.Linear(4096, num_classes)
         return model 
     # return VGG("VGG13", num_classes, num_channel, input_size)
 
@@ -154,10 +157,11 @@ def VGG11(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         return VGG("VGG11", num_classes, num_channel, input_size)
     else:
-        model = torchvision.models.vgg11(pretrained=False, num_classes=num_classes)
+        model = torchvision.models.vgg11(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        model.classifier[6] = nn.Linear(4096, num_classes)
         return model 
     # return VGG("VGG11", num_classes, num_channel, input_size)
 

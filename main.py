@@ -27,6 +27,7 @@ def argparser():
     parser.add_argument('--decay', default=None, type=str, help='decay')
     parser.add_argument('--gamma', default=None, type=float, help='gamma')
     parser.add_argument('--clip-grad', default=None, type=float, help='clip_grad')
+    parser.add_argument('--weight-decay', default=None, type=float, help='weight_decay')
     args = parser.parse_args()
     return args
 
@@ -58,8 +59,12 @@ def args_to_config(args, config):
         config.scheduler.milestones = decay
     if args.clip_grad is not None:
         config.optimizer.clip_value = args.clip_grad
+    if args.weight_decay is not None:
+        config.optimizer.weight_decay = args.weight_decay
+        
+        
     ## Set input channel
-    if config.dataset.name in ['cifar10', 'celeba']:
+    if config.dataset.name in ['cifar10', 'celeba', 'blood', 'brain', 'chest']:
         config.dataset.channels = 3
     else:
         config.dataset.channels = 1
@@ -69,7 +74,7 @@ def args_to_config(args, config):
         config.dataset.num_classes = 40
     elif config.dataset.name == 'chest':
         config.dataset.num_classes = 1
-    elif config.dataset.name == 'blood':
+    elif config.dataset.name in ['blood', 'brain']:
         config.dataset.num_classes = 4
     return config
 

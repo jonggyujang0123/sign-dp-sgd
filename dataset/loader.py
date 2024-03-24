@@ -48,13 +48,13 @@ def dataloader(config):
             transforms.RandomRotation((-10,+10)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
-            transforms.Grayscale(num_output_channels=1),
+            transforms.Grayscale(num_output_channels=3),
             transforms.Normalize((0.5), (0.25)),
         ])
         transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
-            transforms.Grayscale(num_output_channels=1),
+            transforms.Grayscale(num_output_channels=3),
             transforms.Normalize((0.5), (0.25)),
         ])
         dataset_train = CXRDataset(root='./data/chest_xray/data',
@@ -101,12 +101,12 @@ def dataloader(config):
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         ])
         transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         ])
         dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/blood-cells/dataset2-master/dataset2-master/images/TRAIN',
                                                          transform=transform_train)
@@ -131,9 +131,9 @@ def dataloader(config):
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         ])
-        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/Training',
+        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/brain-tumor-mri-dataset/Training',
                                                          transform=transform_train)
-        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/Testing',
+        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/brain-tumor-mri-dataset/Testing',
                                                         transform=transform_test)
         
     else:

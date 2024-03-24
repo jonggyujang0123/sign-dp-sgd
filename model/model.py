@@ -110,7 +110,7 @@ def build_model(config):
                 num_classes = config.dataset.num_classes,
                 input_size = config.dataset.img_size,
                 ).to(config.device)
-    elif config.model.name == 'ViT_B_16':
+    elif 'ViT' in config.model.name:
         model = setup_ViT(config).to(config.device)
     else:
         raise ValueError('Unknown model')

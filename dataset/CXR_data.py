@@ -7,6 +7,26 @@ import numpy as np
 import torch
 from PIL import Image
 
+
+def process_images():
+    img_list = glob.glob('./data/chest_xray/data/images_*/images/*.png')
+
+    from tqdm import tqdm
+
+    if not os.path.exists('./data/chest_xray/data/images'):
+        os.mkdir('./data/chest_xray/data/images')
+
+    for img_path in tqdm(img_list):
+        new_path = os.path.join('./data/chest_xray/data/images/', img_path.split('/')[-1])
+        if os.path.exists(new_path):
+            continue
+        ## Load
+        img = Image.open(img_path)
+        ## Resize to 224
+        img = img.resize((224, 224))
+        ## Save to images/
+        img.save(new_path)
+
 from tqdm import tqdm
 class CXRDataset(Dataset):
     def __init__(self, root, split='train', transform=None, n_classes=8):
@@ -14,7 +34,10 @@ class CXRDataset(Dataset):
         if not os.path.exists(self.data_dir):            
             import opendatasets as od
             dataset = 'https://www.kaggle.com/datasets/nih-chest-xrays/data?rvi=1'
-            od.download(dataset, data_dir='../data/chest_xray')
+            od.download(dataset, data_dir='./data/chest_xray')
+        if not os.path.exists(self.data_dir + '/images'):
+            process_images()
+            
         self.split = split
         self.transform = transform
         self.n_classes = n_classes

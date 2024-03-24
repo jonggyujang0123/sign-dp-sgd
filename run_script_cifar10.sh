@@ -52,6 +52,6 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg13 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg16 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model vgg19 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model ViT_B_16 --batch-size 5 --lot-size 250 --epochs 5 --lr 0.001 --clip-grad 4.0 --decay "4" --gamma 0.31 --img-size 224
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 200 --model ViT-B_16 --batch-size 5 --lot-size 250 --epochs 5 --lr 0.001 --clip-grad 4.0 --decay "4" --gamma 0.31 --img-size 224
 	done
 fi
