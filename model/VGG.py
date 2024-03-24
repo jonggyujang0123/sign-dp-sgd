@@ -110,6 +110,8 @@ def replace_bn_with_in(module):
             setattr(module, name, nn.InstanceNorm2d(child.num_features, affine=True))
         elif isinstance(child, nn.BatchNorm3d):
             setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
+        elif isinstance(child, (nn.Dropout, nn.Dropout2d, nn.Dropout3d)):
+            setattr(module, name, nn.Identity())
         else:
             # 서브모듈이 BatchNorm이 아니라면, 그 서브모듈 내에서 재귀적으로 탐색을 계속한다.
             replace_bn_with_in(child)
@@ -123,6 +125,7 @@ def VGG19(num_classes=10, num_channel=3, input_size=32):
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        return model 
     return VGG("VGG19", num_classes, num_channel, input_size)
 
 def VGG16(num_classes=10, num_channel=3, input_size=32):
@@ -133,6 +136,7 @@ def VGG16(num_classes=10, num_channel=3, input_size=32):
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        return model 
     # return VGG("VGG16", num_classes, num_channel, input_size)
 
 def VGG13(num_classes=10, num_channel=3, input_size=32):
@@ -143,6 +147,7 @@ def VGG13(num_classes=10, num_channel=3, input_size=32):
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        return model 
     # return VGG("VGG13", num_classes, num_channel, input_size)
 
 def VGG11(num_classes=10, num_channel=3, input_size=32):
@@ -153,6 +158,7 @@ def VGG11(num_classes=10, num_channel=3, input_size=32):
         if num_channel == 1:
             model.features[0] = nn.Conv2d(1, 64, kernel_size=3, padding=1)
         replace_bn_with_in(model)
+        return model 
     # return VGG("VGG11", num_classes, num_channel, input_size)
 
 
