@@ -1,9 +1,8 @@
 import torch
 import torchvision
 import torchvision.transforms as transforms
-from torchsampler import ImbalancedDatasetSampler
 from dataset.CXR_data import CXRDataset
-
+import os
 def dataloader(config):
     if config.dataset.name == 'mnist':
         transform_train = transforms.Compose([
@@ -44,8 +43,10 @@ def dataloader(config):
                                                     transform = transform_test)
     elif config.dataset.name == 'chest':
         transform_train = transforms.Compose([
-            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            # transforms.RandomRotation((-20,+20)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
+            # transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
+            transforms.RandomRotation((-10,+10)),
+            transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Grayscale(num_output_channels=1),
             transforms.Normalize((0.5), (0.25)),
@@ -90,17 +91,60 @@ def dataloader(config):
                                                         split='test',
                                                         download=True,
                                                         transform=transform_test)
+    elif config.dataset.name == 'blood':
+        root_dir = './data/blood_cell'
+        if not os.path.exists(root_dir):
+            import opendatasets as od
+            dataset = 'https://www.kaggle.com/paultimothymooney/blood-cells'
+            od.download(dataset, data_dir=root_dir)
+        transform_train = transforms.Compose([
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+        ])
+        transform_test = transforms.Compose([
+            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
+            transforms.ToTensor(),
+            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+        ])
+        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/dataset2-master/images/TRAIN',
+                                                         transform=transform_train)
+        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/dataset2-master/images/TEST',
+                                                        transform=transform_test)
+    
+    elif config.dataset.name == 'brain':
+        root_dir = './data/brain_tumor'
+        if not os.path.exists(root_dir):
+            import opendatasets as od
+            dataset = 'https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset'
+            od.download(dataset, data_dir=root_dir)
+        transform_train = transforms.Compose([
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
+            transforms.RandomRotation((-10,+10)),
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        ])
+        transform_test = transforms.Compose([
+            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        ])
+        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/Training',
+                                                         transform=transform_train)
+        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/Testing',
+                                                        transform=transform_test)
+        
     else:
         raise ValueError('Unknown dataset')
     
     train = torch.utils.data.DataLoader(dataset_train,
                                         batch_size=config.batch_size,
                                         shuffle=True,
-                                        # sampler=ImbalancedDatasetSampler(dataset_train),
                                         num_workers=config.num_workers)
     test = torch.utils.data.DataLoader(dataset_test,
                                     batch_size=config.batch_size,
                                     shuffle=False,
-                                    # sampler=ImbalancedDatasetSampler(dataset_test),
                                     num_workers=config.num_workers)
     return train, test

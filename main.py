@@ -60,14 +60,14 @@ def args_to_config(args, config):
         config.dataset.channels = 3
     else:
         config.dataset.channels = 1
-    
-    
     if config.dataset.name == 'fer2013':
         config.dataset.num_classes = 7
     elif config.dataset.name == 'celeba':
         config.dataset.num_classes = 40
     elif config.dataset.name == 'chest':
         config.dataset.num_classes = 1
+    elif config.dataset.name == 'blood':
+        config.dataset.num_classes = 4
     return config
 
 

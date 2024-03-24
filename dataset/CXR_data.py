@@ -11,6 +11,10 @@ from tqdm import tqdm
 class CXRDataset(Dataset):
     def __init__(self, root, split='train', transform=None, n_classes=8):
         self.data_dir = root
+        if not os.path.exists(self.data_dir):            
+            import opendatasets as od
+            dataset = 'https://www.kaggle.com/datasets/nih-chest-xrays/data?rvi=1'
+            od.download(dataset, data_dir='../data/chest_xray')
         self.split = split
         self.transform = transform
         self.n_classes = n_classes
