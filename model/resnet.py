@@ -151,11 +151,11 @@ class ResNet(nn.Module):
         self.init_weights()
         
 
-    def _make_layer(self, block, planes, num_blocks, stride, input_size):
+    def _make_layer(self, block, planes, num_blocks, stride, input_size, layer_norm=True):
         strides = [stride] + [1]*(num_blocks-1)
         layers = []
         for stride in strides:
-            layers.append(block(self.in_planes, planes, stride, input_size))
+            layers.append(block(self.in_planes, planes, stride, input_size, layer_norm=layer_norm))
             self.in_planes = planes * block.expansion
         return nn.Sequential(*layers)
 
