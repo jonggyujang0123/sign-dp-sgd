@@ -74,7 +74,7 @@ class Bottleneck(nn.Module):
         #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
         if layer_norm:
             self.bn2 = nn.LayerNorm([planes, input_size, input_size])
-        else;
+        else:
             self.bn2 = nn.InstanceNorm2d(planes)
         self.conv3 = nn.Conv2d(planes, self.expansion *
                                planes, kernel_size=1, bias=False)
