@@ -3,7 +3,7 @@ import torch.nn as nn
 from torch.hub import load_state_dict_from_url
 import torch.nn.functional as F
 #  from backpack.custom_module.branching import Parallel, SumModule
-
+import torchvision
 __all__ = ['ResNet', 'resnet10', 'resnet18', 'resnet34', 'resnet50', 'resnet101']
 
 
@@ -129,7 +129,17 @@ class ResNet(nn.Module):
             self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
             self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
             self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
-        else:
+        elif input_size == 128:
+            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
+                                   stride=2, padding=3, bias=False)
+            self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
+            # self.bn1 = nn.InstanceNorm2d(64)
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=2, input_size=input_size//4, layer_norm=True)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//8, layer_norm=True)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//16, layer_norm=True)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//32, layer_norm=True)
+            self.linear = nn.Linear(512*block.expansion, num_classes)
+        elif input_size == 224:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
                                    stride=2, padding=3, bias=False)
             self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
@@ -183,29 +193,83 @@ class ResNet(nn.Module):
         out = self.linear(out)
         return out
 
-
+def replace_bn_with_in(module):
+    """
+    모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
+    해당하는 InstanceNorm 레이어로 교체하는 함수.
+    """
+    # 모듈을 순회하며 서브모듈을 찾는다.
+    for name, child in module.named_children():
+        if isinstance(child, nn.BatchNorm1d):
+            setattr(module, name, nn.InstanceNorm1d(child.num_features, affine=True))
+        elif isinstance(child, nn.BatchNorm2d):
+            setattr(module, name, nn.InstanceNorm2d(child.num_features, affine=True))
+        elif isinstance(child, nn.BatchNorm3d):
+            setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
+        else:
+            # 서브모듈이 BatchNorm이 아니라면, 그 서브모듈 내에서 재귀적으로 탐색을 계속한다.
+            replace_bn_with_in(child)
 
 def ResNet10(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        raise NotImplementedError
 
 def ResNet18(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        model = torchvision.models.resnet18(num_classes=num_classes)
+        if num_channel == 1:
+            model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        replace_bn_with_in(model)
+        return model
 
 
 def ResNet34(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        model = torchvision.models.resnet34(num_classes=num_classes)
+        if num_channel == 1:
+            model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        replace_bn_with_in(model)
+        return model
 
 
 def ResNet50(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(Bottleneck, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(Bottleneck, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        model = torchvision.models.resnet50(num_classes=num_classes)
+        if num_channel == 1:
+            model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        replace_bn_with_in(model)
+        return model
 
 
 def ResNet101(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        model = torchvision.models.resnet101(num_classes=num_classes)
+        if num_channel == 1:
+            model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        replace_bn_with_in(model)
+        return model
+    # return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
 
 
 def ResNet152(num_classes=10, num_channel=3, input_size=32):
-    return ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    if input_size == 32:
+        return ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+    else:
+        model = torchvision.models.resnet152(num_classes=num_classes)
+        if num_channel == 1:
+            model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        replace_bn_with_in(model)
+        return model
 
 
 def test():

@@ -41,13 +41,9 @@ class CXRDataset(Dataset):
         #     if pathology in self.pathology_list:
         #         label[np.where(self.pathology_list == pathology)[0][0]] = 1
         # return label
-        if n_classes == 14:
-            self.pathology_list = np.array(['Cardiomegaly','Emphysema','Effusion','Hernia','Nodule','Pneumothorax','Atelectasis','Pleural_Thickening','Mass','Edema','Consolidation','Infiltration','Fibrosis','Pneumonia'])
-        elif n_classes == 8:
-            self.pathology_list = np.array(['Cardiomegaly','Effusion','Nodule','Pneumothorax','Atelectasis','Mass','Pneumonia', 'Infiltration'])
-        else:
-            raise ValueError('Invalid number of classes')
         
+        self.pathology_list = np.array(['Cardiomegaly','Emphysema','Effusion','Hernia','Nodule','Pneumothorax','Atelectasis','Pleural_Thickening','Mass','Edema','Consolidation','Infiltration','Fibrosis','Pneumonia'])
+        # print(self.pathology_list)
     def get_list(self):
         if self.split == 'train':
             f = open(os.path.join(self.data_dir, 'train_val_list.txt'), 'r')
@@ -68,10 +64,16 @@ class CXRDataset(Dataset):
         # img_path = self.list[idx]
         # img_name = img_path.split('/')[-1]
         img = Image.open(img_path).convert('RGB')
-        label = np.zeros((self.n_classes), dtype=int)
-        for pathology in df['Finding Labels'].split('|'):
-            ind = np.where(self.pathology_list == pathology)[0]
-            label[ind] = 1
+        
+        # label = np.zeros((self.n_classes), dtype=int)
+        if "No Finding" in df['Finding Labels']:
+            label = np.zeros((1), dtype=int)
+        else:
+            label = np.ones((1), dtype=int)
+        # for pathology in df['Finding Labels'].split('|'):
+        #     ind = np.where(self.pathology_list == pathology)[0]
+        #     label[ind] = 1
         if self.transform:
             img = self.transform(img)
+        # print(f'image_name is {df["Image Index"]}, label is {label} ')
         return img, label

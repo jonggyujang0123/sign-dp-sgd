@@ -37,13 +37,13 @@ def evaluate(config, model, criterion, test_loader):
     test_acc = Accuracy()
     for data, target in test_loader:
         data, target = data.to(config.device), target.to(config.device)
-        if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
+        if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
             target = target.float()
         output = model(data)
         test_loss.update(criterion(output, target).item(), data.size(0))
-        if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
+        if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
             pred = (output > 0.0).float()
-            test_acc.update(pred, target, f1=True)
+            test_acc.update(pred, target)
         else:
             pred = output.argmax(dim=1, keepdim=True)
             test_acc.update(pred, target)
@@ -99,7 +99,7 @@ def train(
         for step in tepoch:
             data, target = next(loader)
             data, target = data.to(config.device), target.to(config.device)
-            if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
+            if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
                 target = target.float()
             optimizer.zero_grad()
             output = model(data)
@@ -115,16 +115,17 @@ def train(
                 for (name, param), lot_grad in zip(model.named_parameters(), lot_grads):
                     lot_grad.div_(config.lot_size)
                     grads = sanitizer(lot_grad)
+                    
                     param.data.sub_(scheduler.get_lr()[0] * grads)
                     lot_grad.zero_()
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
-            if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
+            if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
                 pred = (output > 0.0).float()
                 # print(pred.shape)
                 # print(target.shape)
-                train_acc.update(pred, target, f1=True)
+                train_acc.update(pred, target)
             else:
                 pred = output.argmax(dim=1, keepdim=True)
                 train_acc.update(pred, target)

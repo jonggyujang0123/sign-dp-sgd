@@ -42,16 +42,18 @@ def dataloader(config):
                                                     train=False,
                                                     download=True,
                                                     transform = transform_test)
-    elif config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
+    elif config.dataset.name == 'chest':
         transform_train = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            transforms.RandomRotation((-20,+20)),
+            # transforms.RandomRotation((-20,+20)),
             transforms.ToTensor(),
+            transforms.Grayscale(num_output_channels=1),
             transforms.Normalize((0.5), (0.25)),
         ])
         transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
+            transforms.Grayscale(num_output_channels=1),
             transforms.Normalize((0.5), (0.25)),
         ])
         dataset_train = CXRDataset(root='./data/chest_xray/data',
