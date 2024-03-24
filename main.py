@@ -101,6 +101,7 @@ def main():
     # Build Criterion
     if config.dataset.name == 'celeba' or config.dataset.name == 'chest8' or config.dataset.name == 'chest14':
         criterion = torch.nn.BCEWithLogitsLoss(weight=None, size_average=None, reduce=None, reduction='sum', pos_weight=None)
+        print(f'Using BCEWithLogitsLoss')
     else:
         criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
     # Train
