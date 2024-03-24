@@ -23,6 +23,7 @@ def argparser():
     parser.add_argument('--img-size', default=None, type=int, help='image size')
     parser.add_argument('--lr', default=None, type=float, help='learning rate')
     parser.add_argument('--epochs', default=None, type=int, help='epochs')
+    parser.add_argument('--scheduler', default=None, type=str, help='scheduler')
     parser.add_argument('--decay', default=None, type=str, help='decay')
     parser.add_argument('--gamma', default=None, type=float, help='gamma')
     parser.add_argument('--clip-grad', default=None, type=float, help='clip_grad')
@@ -48,6 +49,8 @@ def args_to_config(args, config):
         config.epochs = args.epochs
     if args.lot_size is not None:
         config.lot_size = args.lot_size
+    if args.scheduler is not None:
+        config.scheduler.name = args.scheduler
     if args.gamma is not None:
         config.scheduler.gamma = args.gamma
     if args.decay is not None:
