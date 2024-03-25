@@ -4,7 +4,7 @@ import torchvision.transforms as transforms
 from dataset.CXR_data import CXRDataset
 import os
 
-
+import numpy as np  
 import torchvision.transforms.functional as F
 
 
