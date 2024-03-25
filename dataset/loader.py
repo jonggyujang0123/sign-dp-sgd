@@ -1,7 +1,6 @@
 import torch
 import torchvision
 import torchvision.transforms as transforms
-from dataset.CXR_data import CXRDataset
 import os
 
 import numpy as np  
