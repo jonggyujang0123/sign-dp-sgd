@@ -111,13 +111,14 @@ class SANITIZER_SIGNDPLoSGD_vote(SANITIZER_SIGNSGD):
         _grad_noise = torch.rand_like(grad)
         grad_noise = torch.log(_grad_noise) - torch.log(1 - _grad_noise)
         grad_noise = grad_noise.to(grad.device) * self.sigma * self.clip_val / self.batch_size
+        grad.div_(self.batch_size)
         grad += grad_noise
         grad = torch.sign(grad)
         return grad
 
     def save_grad(self, ft_per_sample_grads, model):
         for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
-            grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.self.batch_size
+            grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.batch_size
             grads = self.clip_grad(grads)
             grads = self.sanitize(grads)
             lot_grad.add_(grads)
@@ -125,7 +126,6 @@ class SANITIZER_SIGNDPLoSGD_vote(SANITIZER_SIGNSGD):
     
     def update(self, model, lr):
         for (name, param), lot_grad in zip(model.named_parameters(), self.lot_grads):
-            lot_grad.div_(self.lot_size)
             lot_grad = torch.sign(lot_grad)
             param.data.sub_(lr * lot_grad)
         self.zero_grad()
@@ -139,14 +139,15 @@ class SANITIZER_SIGNDPSGD_vote(SANITIZER_SIGNSGD):
         self.batch_size = config.batch_size
 
     def sanitize(self, grad):
-        grad_noise = torch.randn_like(grad).to(grad.device) * self.sigma * self.clip_val / self.self.batch_size
+        grad_noise = torch.randn_like(grad).to(grad.device) * self.sigma * self.clip_val / self.batch_size
+        grad.div_(self.batch_size)
         grad += grad_noise
         grad = torch.sign(grad)
         return grad
 
     def save_grad(self, ft_per_sample_grads, model):
         for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
-            grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.self.batch_size
+            grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.batch_size
             grads = self.clip_grad(grads)
             grads = self.sanitize(grads)
             lot_grad.add_(grads)
@@ -154,7 +155,6 @@ class SANITIZER_SIGNDPSGD_vote(SANITIZER_SIGNSGD):
     
     def update(self, model, lr):
         for (name, param), lot_grad in zip(model.named_parameters(), self.lot_grads):
-            lot_grad.div_(self.lot_size)
             lot_grad = torch.sign(lot_grad)
             param.data.sub_(lr * lot_grad)
         self.zero_grad()
