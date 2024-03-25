@@ -3,6 +3,22 @@ import torchvision
 import torchvision.transforms as transforms
 from dataset.CXR_data import CXRDataset
 import os
+
+
+import torchvision.transforms.functional as F
+
+
+class SquarePad:
+	def __call__(self, image):
+		w, h = image.size
+		max_wh = np.max([w, h])
+		hp = int((max_wh - w) / 2)
+		vp = int((max_wh - h) / 2)
+		padding = (hp, vp, hp, vp)
+		return F.pad(image, padding, 0, 'constant')
+
+
+
 def dataloader(config):
     if config.dataset.name == 'mnist':
         transform_train = transforms.Compose([
@@ -98,7 +114,8 @@ def dataloader(config):
             dataset = 'https://www.kaggle.com/paultimothymooney/blood-cells'
             od.download(dataset, data_dir=root_dir)
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)) if "ViT" in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
+            SquarePad(),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.0)) if "ViT" in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
             transforms.RandomRotation((-40,+40)) if "ViT" in config.model.name else transforms.RandomRotation((0)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
