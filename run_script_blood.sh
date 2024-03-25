@@ -22,7 +22,7 @@ fi
 # configs/sign_dp_sgd.yml
 # "
 
-echo "==================== chest  ===================="
+echo "==================== Blood  ===================="
 echo "==================== epsilon =============="
 echo "==============================================="
 
@@ -44,15 +44,15 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 fi
 
 
-echo "==================== chest ===================="
+echo "==================== Blood ===================="
 echo "==================== model  =============="
 echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet18 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet34 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet50 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet18 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet34 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet50 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model ViT-B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.9
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model ViT-B_32 --img-size 224 --lot-size 50 --batch-size 10 --lr 0.001  --scheduler ExponentialLR --gamma 0.9
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model ViT-L_16 --img-size 224 --lot-size 50 --batch-size 2 --lr 0.001  --scheduler ExponentialLR --gamma 0.9

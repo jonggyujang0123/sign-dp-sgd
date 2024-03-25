@@ -43,19 +43,19 @@ def dataloader(config):
                                                     transform = transform_test)
     elif config.dataset.name == 'chest':
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
-            # transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            transforms.RandomRotation((-10,+10)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.7, 1)),
+#            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
+            transforms.RandomRotation((-20,+20)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Grayscale(num_output_channels=3),
-            transforms.Normalize((0.5), (0.25)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]) 
         ])
         transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
             transforms.Grayscale(num_output_channels=3),
-            transforms.Normalize((0.5), (0.25)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]) 
         ])
         dataset_train = CXRDataset(root='./data/chest_xray/data',
                                    split='train',
@@ -98,7 +98,7 @@ def dataloader(config):
             dataset = 'https://www.kaggle.com/paultimothymooney/blood-cells'
             od.download(dataset, data_dir=root_dir)
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)) if "ViT" in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
