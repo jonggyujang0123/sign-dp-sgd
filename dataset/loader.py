@@ -58,8 +58,14 @@ def dataloader(config):
                                                     download=True,
                                                     transform = transform_test)
     elif config.dataset.name == 'chest':
+        root_dir = './data/chest_xray'
+        if not os.path.exists(root_dir):
+            import opendatasets as od
+            dataset = 'https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia'
+            od.download(dataset, data_dir=root_dir)
+        
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.9, 1)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.7, 1)),
 #            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.RandomRotation((-10,+10)),
             transforms.RandomHorizontalFlip(),
@@ -73,15 +79,10 @@ def dataloader(config):
             transforms.Grayscale(num_output_channels=3),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]) 
         ])
-        dataset_train = CXRDataset(root='./data/chest_xray/data',
-                                   split='train',
-                                   transform=transform_train,
-                                   n_classes = config.dataset.num_classes)
-        dataset_test = CXRDataset(root='./data/chest_xray/data',
-                                    split='test',
-                                    transform=transform_test,
-                                    n_classes = config.dataset.num_classes)
-        dataset_train = torch.utils.data.Subset(dataset_train, range(0, 60000))
+        dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/chest-xray-pneumonia/chest_xray/train',
+                                                         transform=transform_train)
+        dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/chest-xray-pneumonia/chest_xray/test',
+                                                        
     elif config.dataset.name == 'celeba':
         transform_train = transforms.Compose([
             transforms.CenterCrop((160, 160)),
