@@ -61,7 +61,7 @@ def dataloader(config):
         transform_train = transforms.Compose([
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.9, 1)),
 #            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            transforms.RandomRotation((-20,+20)),
+            transforms.RandomRotation((-10,+10)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Grayscale(num_output_channels=3),
@@ -116,7 +116,7 @@ def dataloader(config):
         transform_train = transforms.Compose([
             SquarePad(),
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.0)) if "ViT" in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
-            transforms.RandomRotation((-40,+40)) if "ViT" in config.model.name else transforms.RandomRotation((0)),
+            transforms.RandomRotation((-30,+30), expand=True) if "ViT" in config.model.name else transforms.RandomRotation((0)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
@@ -139,8 +139,8 @@ def dataloader(config):
             dataset = 'https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset'
             od.download(dataset, data_dir=root_dir)
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
-            transforms.RandomRotation((-10,+10)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.95, 1.0)),
+            transforms.RandomRotation((-5,+5)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
