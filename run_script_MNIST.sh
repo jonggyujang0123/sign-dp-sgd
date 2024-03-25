@@ -34,20 +34,20 @@ fi
 # configs/sign_dp_sgd.yml
 # "
 
-echo "==================== MNIST ===================="
-echo "==================== BATCH_SIZE =============="
-echo "==============================================="
+# echo "==================== MNIST ===================="
+# echo "==================== BATCH_SIZE =============="
+# echo "==============================================="
 
 
-if [ "$EXP" = "all" ] || [ "$EXP" = "batch" ]; then
-	for config in $CONFIGS;	do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 100
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 250
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 500
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 1000
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 2000
-	done
-fi
+# if [ "$EXP" = "all" ] || [ "$EXP" = "batch" ]; then
+# 	for config in $CONFIGS;	do
+# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 100
+# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 250
+# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 500
+# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 1000
+# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 2000
+# 	done
+# fi
 
 echo "==================== MNIST ===================="
 echo "==================== epsilon =============="
