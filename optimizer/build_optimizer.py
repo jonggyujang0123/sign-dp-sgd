@@ -104,7 +104,7 @@ def build_optimizer(
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_lo_dpsgd(config.model_numel),
                 q = config.q,
-                T = config.epochs,
+                T = config.epochs  * config.len_epoch,
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
