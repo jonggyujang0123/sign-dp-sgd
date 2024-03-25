@@ -63,10 +63,10 @@ echo "==============================================="
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet18 --img-size 128 --lot-size 120 --batch-size 40 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet34 --img-size 128 --lot-size 120 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet50 --img-size 128 --lot-size 120 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_16 --img-size 224 --lot-size 60 --batch-size 5 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_32 --img-size 224 --lot-size 60 --batch-size 10 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet34 --img-size 128 --lot-size 100 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet50 --img-size 128 --lot-size 100 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_16 --img-size 224 --lot-size 65 --batch-size 5 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_32 --img-size 224 --lot-size 70 --batch-size 10 --scheduler ExponentialLR --gamma 0.8
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-L_16 --img-size 224 --lot-size 120 --batch-size 2 --scheduler ExponentialLR --gamma 0.8
 	done
 fi
