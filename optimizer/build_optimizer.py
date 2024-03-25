@@ -21,7 +21,7 @@ def build_optimizer(
         model,
         params,
         ):
-
+    n_worker = 3
     # Define SGD Optimizer
     optimizer = torch.optim.SGD(
             params=params,
@@ -56,7 +56,7 @@ def build_optimizer(
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_dpsgd(),
                 q = config.q,
-                T = config.epochs * config.len_epoch,
+                T = int(config.epochs * config.len_epoch / n_worker),
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
@@ -67,6 +67,7 @@ def build_optimizer(
                 config = config,
                 model = model,
                 sigma = accountant.sigma,
+                n_worker = n_worker,
                 )
     elif config.optimizer.name == 'DPSGD':
         accountant = dpsgd_accountant(
@@ -104,7 +105,7 @@ def build_optimizer(
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_lo_dpsgd(config.model_numel),
                 q = config.q,
-                T = config.epochs  * config.len_epoch,
+                T = int(config.epochs  * config.len_epoch / n_worker),
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
@@ -115,12 +116,14 @@ def build_optimizer(
                 config = config,
                 model = model,
                 sigma = accountant.sigma,
+                n_worker = n_worker,
                 )
     elif config.optimizer.name == 'SignSGD_vote':
         accountant = None
         sanitizer = SANITIZER_SIGNSGD_vote(
                 config = config,
                 model = model,
+                n_worker = n_worker,
                 )
     else:
         raise NotImplementedError
