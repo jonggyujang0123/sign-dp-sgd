@@ -115,8 +115,8 @@ def dataloader(config):
             od.download(dataset, data_dir=root_dir)
         transform_train = transforms.Compose([
             SquarePad(),
+            transforms.RandomRotation((-30,+30  ), expand=True) if "ViT" in config.model.name else transforms.RandomRotation((0)),
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.0)) if "ViT" in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.85, 1.15)),
-            transforms.RandomRotation((-30,+30), expand=True) if "ViT" in config.model.name else transforms.RandomRotation((0)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
