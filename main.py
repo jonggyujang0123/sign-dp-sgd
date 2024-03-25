@@ -99,9 +99,9 @@ def main():
             model = model,
             params = model.parameters()
             )
-    if config.optimizer.name == 'SignDPSGD':
+    if config.optimizer.name == 'SignDPSGD' or config.optimizer.name == 'SignDPSGD_vote':
         print(f'The value of sigma is {accountant.sigma}')
-    elif config.optimizer.name == 'SignDPLoSGD':
+    elif config.optimizer.name == 'SignDPLoSGD' or config.optimizer.name == 'SignDPLoSGD_vote':
         print(f'The value of sigma is {accountant.sigma* math.pi / math.sqrt(3)}')
     
     # Build Criterion
