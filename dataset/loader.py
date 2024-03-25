@@ -5,7 +5,7 @@ import os
 
 import numpy as np  
 import torchvision.transforms.functional as F
-
+from torchsampler import ImbalancedDatasetSampler
 
 class SquarePad:
 	def __call__(self, image):
@@ -159,10 +159,17 @@ def dataloader(config):
     else:
         raise ValueError('Unknown dataset')
     
-    train = torch.utils.data.DataLoader(dataset_train,
-                                        batch_size=config.batch_size,
-                                        shuffle=True,
-                                        num_workers=config.num_workers)
+    if config.dataset.name == 'chest':
+        train = torch.utils.data.DataLoader(dataset_train,
+                                            batch_size=config.batch_size,
+                                            shuffle=False,
+                                            sampler = ImbalancedDatasetSampler(dataset_train),
+                                            num_workers=config.num_workers)    
+    else:
+        train = torch.utils.data.DataLoader(dataset_train,
+                                            batch_size=config.batch_size,
+                                            shuffle=True,
+                                            num_workers=config.num_workers)
     test = torch.utils.data.DataLoader(dataset_test,
                                     batch_size=config.batch_size,
                                     shuffle=False,
