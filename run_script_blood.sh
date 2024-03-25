@@ -53,8 +53,8 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet18 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet34 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model resnet50 --img-size 224 --lot-size 50 --batch-size 25 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 10 --model ViT-B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 10 --model ViT-B_32 --img-size 224 --lot-size 50 --batch-size 10 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 4 --model ViT-B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 4 --model ViT-B_32 --img-size 224 --lot-size 50 --batch-size 10 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset blood --epochs 20 --model ViT-L_16 --img-size 224 --lot-size 50 --batch-size 2 --lr 0.003  --scheduler ExponentialLR --gamma 0.9
 	done
 fi
