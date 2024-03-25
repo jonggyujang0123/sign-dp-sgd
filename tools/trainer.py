@@ -39,6 +39,8 @@ def evaluate(config, model, criterion, test_loader):
         data, target = data.to(config.device), target.to(config.device)
         if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
             target = target.float()
+        if config.dataset.name == 'chest':
+                target = target.unsqueeze(1)
         output = model(data)
         test_loss.update(criterion(output, target).item(), data.size(0))
         if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
@@ -100,6 +102,9 @@ def train(
             data, target = data.to(config.device), target.to(config.device)
             if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
                 target = target.float()
+            if config.dataset.name == 'chest':
+                target = target.unsqueeze(1)
+            
             optimizer.zero_grad()
             output = model(data)
             loss = criterion(output, target)
