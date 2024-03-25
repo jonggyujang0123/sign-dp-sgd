@@ -82,6 +82,7 @@ def dataloader(config):
         dataset_train = torchvision.datasets.ImageFolder(root=root_dir+'/chest-xray-pneumonia/chest_xray/train',
                                                          transform=transform_train)
         dataset_test = torchvision.datasets.ImageFolder(root=root_dir+'/chest-xray-pneumonia/chest_xray/test',
+                                                        transform=transform_test)
                                                         
     elif config.dataset.name == 'celeba':
         transform_train = transforms.Compose([
