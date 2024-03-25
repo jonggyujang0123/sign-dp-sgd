@@ -59,7 +59,7 @@ def dataloader(config):
                                                     transform = transform_test)
     elif config.dataset.name == 'chest':
         transform_train = transforms.Compose([
-            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.7, 1)),
+            transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.9, 1)),
 #            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.RandomRotation((-20,+20)),
             transforms.RandomHorizontalFlip(),
