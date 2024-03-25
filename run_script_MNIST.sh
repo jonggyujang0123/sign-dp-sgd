@@ -89,14 +89,14 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet18
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet34
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet50
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg11
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 5 --img-size 224 --decay "4"
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10 
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet18
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet34
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet50
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg11
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 5 --img-size 224 --decay "4" --lot-size 50 --lr 0.0003 --gamma 0.31
 	done
 fi
