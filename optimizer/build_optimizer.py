@@ -55,8 +55,8 @@ def build_optimizer(
     elif config.optimizer.name == 'SignDPSGD_vote':
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_dpsgd(),
-                q = config.q * config.batch_size / config.lot_size,
-                T = config.epochs * config.len_epoch * config.batch_size / config.lot_size,
+                q = config.q,
+                T = config.epochs * config.len_epoch,
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
@@ -103,8 +103,8 @@ def build_optimizer(
     elif config.optimizer.name == 'SignDPLoSGD_vote':
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_lo_dpsgd(config.model_numel),
-                q = config.q * config.batch_size / config.lot_size,
-                T = config.epochs * config.len_epoch * config.batch_size / config.lot_size,
+                q = config.q,
+                T = config.epochs,
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
