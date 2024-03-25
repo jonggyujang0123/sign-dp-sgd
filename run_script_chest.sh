@@ -48,7 +48,7 @@ EPS="
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet34 --dataset chest --epochs 20 --lot-size 30 --epsilon $eps --img-size 224 --batch-size 10 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.9
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet34 --dataset chest --epochs 20 --lot-size 45 --epsilon $eps --img-size 224 --batch-size 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.9
 		done
 	done
 fi
@@ -61,10 +61,10 @@ echo "==============================================="
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model resnet18 --img-size 224 --lot-size 50 --batch-size 50 --lr 0.001 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model resnet34 --img-size 224 --lot-size 30 --batch-size 10 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model resnet50 --img-size 224 --lot-size 30 --batch-size 10 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model resnet34 --img-size 224 --lot-size 45 --batch-size 15 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model resnet50 --img-size 224 --lot-size 45 --batch-size 15 --lr 0.001 --scheduler ExponentialLR --gamma 0.9
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-B_16 --img-size 224 --lot-size 50 --batch-size 5 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model ViT-B_32 --img-size 224 --lot-size 40 --batch-size 8 --lr 0.001  --scheduler ExponentialLR --gamma 0.9
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 20 --model ViT-B_32 --img-size 224 --lot-size 36 --batch-size 12 --lr 0.001  --scheduler ExponentialLR --gamma 0.9
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset chest --epochs 40 --model ViT-L_16 --img-size 224 --lot-size 50 --batch-size 2 --lr 0.001  --scheduler ExponentialLR --gamma 0.8
 	done
 fi

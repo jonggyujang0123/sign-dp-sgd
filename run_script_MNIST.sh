@@ -97,6 +97,6 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 5 --img-size 224 --decay "4" --lot-size 55 --lr 0.0003 --gamma 0.31
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 9 --img-size 224 --decay "4" --lot-size 45 --lr 0.0001 --gamma 0.31
 	done
 fi
