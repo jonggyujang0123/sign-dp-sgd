@@ -3,7 +3,7 @@
 dataset:
   name: mnist
   type: image
-  img_size: 28
+  img_size: 32
   channels: 1
   num_classes: 10
 model:
@@ -12,24 +12,23 @@ optimizer:
   name: SignSGD
   lr: 0.001
   clip_norm: 2
-  clip_val : 4.0
-  weight_decay: 0.0
+  clip_val : 3
+  weight_decay: 5.0e-4
   momentum: 0.0
 scheduler:
   name: MultiStepLR
-  milestones: [44, 48]
-  gamma: 0.3
+  milestones: [16, 19]
+  gamma: 0.1
 privacy:
-  eps: 2.0
+  eps: 4.0
   delta: 1.0e-5
+  init_sigma: 100.0
+  interval: 1.0
+  iterations: 3
 
-epochs: 50
+epochs: 20
 device: 'cuda'  # Change this to 'cpu' if needed
 seed: 1
 num_workers: 1
-batch_size: 300
-log_every: 20
-test_every: 20
-image_size: 28  # Automatically set based on dataset
-num_classes: 10  # Automatically set based on dataset
-channels: 1  # Automatically set based on dataset
+batch_size: 50
+lot_size: 250

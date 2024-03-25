@@ -9,10 +9,22 @@ if [ "$METHOD" = "logistic" ]; then
 	CONFIGS="configs/sign_dp_lo_sgd.yml"
 elif [ "$METHOD" = "gaussian" ]; then
 	CONFIGS="configs/sign_dp_sgd.yml"
+elif [ "$METHOD" = "sgd" ]; then
+	CONFIGS="configs/sign_sgd.yml"
+elif [ "$METHOD" = "logistic_vote" ]; then
+	CONFIGS="configs/sign_dp_lo_sgd_vote.yml"
+elif [ "$METHOD" = "gaussian_vote" ]; then
+	CONFIGS="configs/sign_dp_sgd_vote.yml"
+elif [ "$METHOD" = "sgd_vote" ]; then
+	CONFIGS="configs/sign_sgd_vote.yml"
 else
 	CONFIGS="
 	configs/sign_dp_lo_sgd.yml
 	configs/sign_dp_sgd.yml
+	configs/sign_sgd.yml
+	configs/sign_dp_lo_sgd_vote.yml
+	configs/sign_dp_sgd_vote.yml
+	configs/sign_sgd_vote.yml
 	"
 fi
 

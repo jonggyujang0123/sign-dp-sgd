@@ -94,9 +94,9 @@ def main():
     model = build_model(config)
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # Build Optimizer
-    optimizer, sanitizer, accountant, scheduler, clip_grad = build_optimizer(
+    optimizer, sanitizer, accountant, scheduler = build_optimizer(
             config, 
-            N_data = len(train_loader), 
+            model = model,
             params = model.parameters()
             )
     if config.optimizer.name == 'SignDPSGD':
@@ -120,7 +120,6 @@ def main():
         optimizer=optimizer,
         sanitizer=sanitizer,
         accountant=accountant,
-        clip_grad=clip_grad,
         scheduler=scheduler,
         )
     np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}.npy'),

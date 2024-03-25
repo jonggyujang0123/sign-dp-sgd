@@ -60,7 +60,6 @@ def train(
         optimizer,
         sanitizer,
         accountant,
-        clip_grad,
         scheduler,
         ):
     train_loss = AverageMeter()
@@ -106,18 +105,24 @@ def train(
             loss = criterion(output, target)
             loss.backward()
             ft_per_sample_grads = ft_compute_sample_grad(params, buffers, data, target)
-            #  for grads in ft_per_sample_grads.values():
-            for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), lot_grads):
-                grads  = grads.detach() + config.optimizer.weight_decay * param.data.detach().unsqueeze(0) / config.lot_size
-                grads = clip_grad(grads)
-                lot_grad.add_(grads)
+            
+            sanitizer.save_grad(ft_per_sample_grads, model)
+            
+            
+            # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), lot_grads):
+            #     grads  = grads.detach() + config.optimizer.weight_decay * param.data.detach().unsqueeze(0) / config.lot_size
+            #     grads = clip_grad(grads)
+            #     lot_grad.add_(grads)
             if step % (config.lot_size//config.batch_size) == 0 or step == Steps:
-                for (name, param), lot_grad in zip(model.named_parameters(), lot_grads):
-                    lot_grad.div_(config.lot_size)
-                    grads = sanitizer(lot_grad)
+                sanitizer.update(model, scheduler.get_lr()[0])
+            # sanitizer.zero_grad()
+            # if step % (config.lot_size//config.batch_size) == 0 or step == Steps:
+            #     for (name, param), lot_grad in zip(model.named_parameters(), lot_grads):
+            #         lot_grad.div_(config.lot_size)
+            #         grads = sanitizer(lot_grad)
                     
-                    param.data.sub_(scheduler.get_lr()[0] * grads)
-                    lot_grad.zero_()
+            #         param.data.sub_(scheduler.get_lr()[0] * grads)
+            #         lot_grad.zero_()
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
@@ -134,7 +139,9 @@ def train(
 
         scheduler.step()
         test_loss, test_acc = evaluate(config, model, criterion, test_loader)
-        if config.privacy:
+        if config.optimizer.name == 'SignSGD' or config.optimizer.name == 'SignSGD_vote': 
+            print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%' % (epoch + 1, config.epochs, test_loss, test_acc))
+        else:
             spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(loader) //  config.lot_size * config.batch_size), target_delta=config.privacy.delta)
             _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(loader) //  config.lot_size * config.batch_size), target_eps=config.privacy.eps)
             print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%, spent_eps: %.4f, spent_delta: %.4f LR: %.4f' % (epoch + 1, config.epochs, test_loss, test_acc, spent_eps, spent_delta, scheduler.get_lr()[0]))
@@ -142,6 +149,4 @@ def train(
             np_delta[epoch] = spent_delta
             np_train_acc[epoch] = train_acc.acc
             np_test_acc[epoch] = test_acc
-        else:
-            print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%' % (epoch + 1, config.epochs, test_loss, test_acc))
     return np_train_acc, np_test_acc, np_eps, np_delta
