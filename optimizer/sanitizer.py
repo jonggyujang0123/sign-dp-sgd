@@ -171,7 +171,6 @@ class SANITIZER_SIGNDPLoSGD_vote(SANITIZER_SIGNSGD):
                 agg_grad = torch.sign(agg_grad)
                 param.data.sub_(lr * agg_grad.to(param.device))
             self.zero_grad_agg()
-            self.counter = 0
 
 
 class SANITIZER_SIGNDPSGD_vote(SANITIZER_SIGNSGD):

@@ -146,6 +146,12 @@ def train(
         test_loss, test_acc = evaluate(config, model, criterion, test_loader)
         if config.optimizer.name == 'SignSGD' or config.optimizer.name == 'SignSGD_vote': 
             print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%' % (epoch + 1, config.epochs, test_loss, test_acc))
+            spent_eps = 0.0
+            spent_delta = 0.0
+            np_eps[epoch] = spent_eps
+            np_delta[epoch] = spent_delta
+            np_train_acc[epoch] = train_acc.acc
+            np_test_acc[epoch] = test_acc
         else:
             spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(loader) //  config.lot_size * config.batch_size), target_delta=config.privacy.delta)
             _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(loader) //  config.lot_size * config.batch_size), target_eps=config.privacy.eps)
