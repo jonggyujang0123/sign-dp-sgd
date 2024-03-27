@@ -67,7 +67,7 @@ class SANITIZER_SIGNDPSGD_P(SANITIZER_SIGNSGD):
     def __init__(self, config, model):
         super().__init__(config, model)
         self.clip_val = config.optimizer.clip_val
-        self.sigma = 1e-4
+        self.sigma = 1e-1
         
     def sanitize(self, grad):
         grad_noise = torch.randn_like(grad) * self.sigma * self.clip_val / self.lot_size
@@ -230,7 +230,7 @@ class SANITIZER_SIGNDPSGD_P_vote(SANITIZER_SIGNSGD):
     def __init__(self, config, model, n_worker):
         super().__init__(config, model)
         self.clip_val = config.optimizer.clip_val
-        self.sigma = 1e-4
+        self.sigma = 1e-1
         self.agg_grads = [torch.zeros_like(param).cpu() for param in model.parameters()]
         self.counter = 0 
         self.n_worker = n_worker
