@@ -17,6 +17,10 @@ elif [ "$METHOD" = "gaussian_vote" ]; then
 	CONFIGS="configs/sign_dp_sgd_vote.yml"
 elif [ "$METHOD" = "sgd_vote" ]; then
 	CONFIGS="configs/sign_sgd_vote.yml"
+elif [ "$METHOD" = "sgd_p" ]; then 
+	CONFIGS="configs/sign_sgd_p.yml"
+elif [ "$METHOD" = "sgd_p_vote" ]; then 
+	CONFIGS="configs/sign_sgd_p_vote.yml"
 else
 	CONFIGS="
 	configs/sign_dp_lo_sgd.yml
@@ -25,6 +29,8 @@ else
 	configs/sign_dp_lo_sgd_vote.yml
 	configs/sign_dp_sgd_vote.yml
 	configs/sign_sgd_vote.yml
+	configs/sign_sgd_p.yml
+	configs/sign_sgd_p_vote.yml
 	"
 fi
 

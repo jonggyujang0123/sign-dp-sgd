@@ -62,6 +62,21 @@ class SANITIZER_SIGNSGD():
             lot_grad.zero_()
 
 
+
+class SANITIZER_SIGNDPSGD_P(SANITIZER_SIGNSGD):
+    def __init__(self, config, model):
+        super().__init__(config, model)
+        self.clip_val = config.optimizer.clip_val
+        self.sigma = 1e-4
+        
+    def sanitize(self, grad):
+        grad_noise = torch.randn_like(grad) * self.sigma * self.clip_val / self.lot_size
+        grad += grad_noise
+        grad = torch.sign(grad)
+        return grad
+
+
+
 class SANITIZER_SIGNDPSGD(SANITIZER_SIGNSGD):
     def __init__(self, config, model, sigma):
         super().__init__(config, model)
@@ -99,6 +114,8 @@ class SANITIZER_SIGNDPLoSGD(SANITIZER_SIGNSGD):
         grad += grad_noise
         grad = torch.sign(grad)
         return grad
+
+
 
 class SANITIZER_SIGNSGD_vote(SANITIZER_SIGNSGD):
     def __init__(self, config, model, n_worker):
@@ -178,6 +195,42 @@ class SANITIZER_SIGNDPSGD_vote(SANITIZER_SIGNSGD):
         super().__init__(config, model)
         self.clip_val = config.optimizer.clip_val
         self.sigma = sigma
+        self.agg_grads = [torch.zeros_like(param).cpu() for param in model.parameters()]
+        self.counter = 0 
+        self.n_worker = n_worker
+        
+    def sanitize(self, grad):
+        grad_noise = torch.randn_like(grad).to(grad.device) * self.sigma * self.clip_val / self.lot_size
+        grad += grad_noise
+        grad = torch.sign(grad)
+        return grad
+    
+    def zero_grad_agg(self):
+        for agg_grad in self.agg_grads:
+            agg_grad.zero_()
+    
+    def update(self, model, lr):
+        self.counter += 1
+        for lot_grad, agg_grad in zip(self.lot_grads, self.agg_grads):
+            lot_grad.div_(self.lot_size)
+            lot_grad = self.sanitize(lot_grad)
+            agg_grad.add_(lot_grad)
+        self.zero_grad()
+        
+        
+        if self.counter % self.n_worker == 0:
+            for (name, param), agg_grad in zip(model.named_parameters(), self.agg_grads):
+                agg_grad = torch.sign(agg_grad)
+                param.data.sub_(lr * agg_grad.to(param.device))
+            self.zero_grad_agg()
+
+
+
+class SANITIZER_SIGNDPSGD_P_vote(SANITIZER_SIGNSGD):
+    def __init__(self, config, model, n_worker):
+        super().__init__(config, model)
+        self.clip_val = config.optimizer.clip_val
+        self.sigma = 1e-4
         self.agg_grads = [torch.zeros_like(param).cpu() for param in model.parameters()]
         self.counter = 0 
         self.n_worker = n_worker

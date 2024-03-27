@@ -17,6 +17,10 @@ elif [ "$METHOD" = "gaussian_vote" ]; then
 	CONFIGS="configs/sign_dp_sgd_vote.yml"
 elif [ "$METHOD" = "sgd_vote" ]; then
 	CONFIGS="configs/sign_sgd_vote.yml"
+elif [ "$METHOD" = "sgd_p" ]; then 
+	CONFIGS="configs/sign_sgd_p.yml"
+elif [ "$METHOD" = "sgd_p_vote" ]; then 
+	CONFIGS="configs/sign_sgd_p_vote.yml"
 else
 	CONFIGS="
 	configs/sign_dp_lo_sgd.yml
@@ -25,8 +29,11 @@ else
 	configs/sign_dp_lo_sgd_vote.yml
 	configs/sign_dp_sgd_vote.yml
 	configs/sign_sgd_vote.yml
+	configs/sign_sgd_p.yml
+	configs/sign_sgd_p_vote.yml
 	"
 fi
+
 
 echo "==================== cifar10 ===================="
 echo "==================== epsilon =============="
@@ -58,9 +65,7 @@ echo "==============================================="
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet10 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.001 --clip-grad 4.0 --decay "65, 90"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.001 --clip-grad 4.0 --decay "65, 90"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet34 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.001 --clip-grad 4.0 --decay "65, 90"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet50 --batch-size 25 --lot-size 275 --epochs 100 --lr 0.001 --clip-grad 4.0 --decay "65, 90"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.001 --clip-grad 4.0 --decay "65, 90"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg11 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg13 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg16 --batch-size 50 --lot-size 250 --epochs 100 --lr 0.0003 --clip-grad 4.0 --decay "65, 90"

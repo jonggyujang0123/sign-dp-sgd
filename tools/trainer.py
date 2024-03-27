@@ -144,7 +144,7 @@ def train(
 
         scheduler.step()
         test_loss, test_acc = evaluate(config, model, criterion, test_loader)
-        if config.optimizer.name == 'SignSGD' or config.optimizer.name == 'SignSGD_vote': 
+        if config.optimizer.name in ['SignSGD', 'SignSGD_vote', 'P_SignSGD', 'P_SignSGD_vote']:
             print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%' % (epoch + 1, config.epochs, test_loss, test_acc))
             spent_eps = 0.0
             spent_delta = 0.0

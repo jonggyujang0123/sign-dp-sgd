@@ -1,6 +1,6 @@
 import torch 
 from torch.optim.lr_scheduler import StepLR, MultiStepLR, ExponentialLR
-from optimizer.sanitizer import SANITIZER_SIGNSGD, SANITIZER_SIGNDPSGD, SANITIZER_SIGNDPLoSGD, SANITIZER_DPSGD, SANITIZER_SIGNDPLoSGD_vote, SANITIZER_SIGNDPSGD_vote, SANITIZER_SIGNSGD_vote
+from optimizer.sanitizer import SANITIZER_SIGNSGD, SANITIZER_SIGNDPSGD, SANITIZER_SIGNDPLoSGD, SANITIZER_DPSGD, SANITIZER_SIGNDPLoSGD_vote, SANITIZER_SIGNDPSGD_vote, SANITIZER_SIGNSGD_vote, SANITIZER_SIGNDPSGD_P, SANITIZER_SIGNDPSGD_P_vote
 from optimizer.accountant import dpsgd_accountant
 from optimizer.compute_rdp_dpsgd import compute_rdp_dpsgd
 from optimizer.compute_rdp_lo_dpsgd import compute_rdp_lo_dpsgd
@@ -121,6 +121,19 @@ def build_optimizer(
     elif config.optimizer.name == 'SignSGD_vote':
         accountant = None
         sanitizer = SANITIZER_SIGNSGD_vote(
+                config = config,
+                model = model,
+                n_worker = n_worker,
+                )
+    elif config.optimizer.name == 'P_SignSGD':
+        accountant = None
+        sanitizer = SANITIZER_SIGNDPSGD_P(
+                config = config,
+                model = model,
+                )
+    elif config.optimizer.name == 'P_SignSGD_vote':
+        accountant = None
+        sanitizer = SANITIZER_SIGNDPSGD_P_vote(
                 config = config,
                 model = model,
                 n_worker = n_worker,

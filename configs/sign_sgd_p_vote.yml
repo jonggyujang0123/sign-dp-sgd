@@ -1,0 +1,34 @@
+# dpsgd_config.yml
+
+dataset:
+  name: mnist
+  type: image
+  img_size: 32
+  channels: 1
+  num_classes: 10
+model:
+  name: dense
+optimizer:
+  name: P_SignSGD_vote
+  lr: 0.001
+  clip_norm: 2
+  clip_val : 3
+  weight_decay: 5.0e-4
+  momentum: 0.0
+scheduler:
+  name: MultiStepLR
+  milestones: [16, 19]
+  gamma: 0.1
+privacy:
+  eps: 4.0
+  delta: 1.0e-5
+  init_sigma: 100.0
+  interval: 1.0
+  iterations: 3
+
+epochs: 20
+device: 'cuda'  # Change this to 'cpu' if needed
+seed: 1
+num_workers: 1
+batch_size: 50
+lot_size: 250
