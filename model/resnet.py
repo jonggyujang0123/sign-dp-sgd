@@ -123,11 +123,12 @@ class ResNet(nn.Module):
         if input_size == 32:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
                                    stride=1, padding=1, bias=False)
-            self.bn1 = nn.LayerNorm([64, input_size, input_size])
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
+            # self.bn1 = nn.LayerNorm([64, input_size, input_size])
+            self.bn1 = nn.InstanceNorm2d(64)
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size, layer_norm=False)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2, layer_norm=False)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4, layer_norm=False)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8, layer_norm=False)
             self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
         elif input_size == 128:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
