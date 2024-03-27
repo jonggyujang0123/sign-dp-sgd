@@ -23,6 +23,10 @@ elif method == 'sgd':
     method = 'SignSGD'
 elif method == 'sgd_vote':
     method = 'SignSGD_vote'
+elif method == 'sgd_p':
+    method = 'P_SignSGD'
+elif method == 'sgd_p_vote':
+    method = 'P_SignSGD_vote'
 
 
 def load_data():
