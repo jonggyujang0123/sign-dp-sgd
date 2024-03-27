@@ -119,8 +119,7 @@ class ResNet(nn.Module):
     def __init__(self, block, num_blocks, num_classes=10, num_channel=3, input_size=32):
         super(ResNet, self).__init__()
         self.in_planes = 64
-
-        if input_size == 32:
+        if num_channel == 1:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
                                    stride=1, padding=1, bias=False)
             self.bn1 = nn.LayerNorm([64, input_size, input_size])
@@ -129,33 +128,20 @@ class ResNet(nn.Module):
             self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
             self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
             self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
-        elif input_size == 128:
-            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
-                                   stride=2, padding=3, bias=False)
-            self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
-            # self.bn1 = nn.InstanceNorm2d(64)
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=2, input_size=input_size//4, layer_norm=True)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//8, layer_norm=True)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//16, layer_norm=True)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//32, layer_norm=True)
-            self.linear = nn.Linear(512*block.expansion, num_classes)
-        elif input_size == 224:
-            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=7,
-                                   stride=2, padding=3, bias=False)
-            self.bn1 = nn.LayerNorm([64, input_size//2, input_size//2])
-            # self.bn1 = nn.InstanceNorm2d(64)
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=2, input_size=input_size//4, layer_norm=True)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//8, layer_norm=True)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//16, layer_norm=True)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//32, layer_norm=True)
-            self.linear = nn.Linear(512*block.expansion, num_classes)
-        #  self.bn1 = nn.BatchNorm2d(64, track_running_stats=False)
+        elif num_channel == 3:
+            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
+                                   stride=1, padding=1, bias=False)
+            # self.bn1 = nn.LayerNorm([64, input_size, input_size])
+            self.bn1 = nn.InstanceNorm2d(64)
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size, layer_norm=False)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2, layer_norm=False)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4, layer_norm=False)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8, layer_norm=False)
+            self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
         
-        if input_size == 32 or 128:
-            self.avg_pool = nn.AvgPool2d(4,4)
-        else:
-            self.avg_pool = nn.AvgPool2d(7,7)
-
+        
+        self.avg_pool = nn.AvgPool2d(4,4)
+        
         # Initialize 
         # if input_size == 32 or 128:
         self.init_weights()
@@ -178,6 +164,10 @@ class ResNet(nn.Module):
             elif isinstance(m, nn.Linear):
                 nn.init.normal_(m.weight.data, mean=0, std=0.001)
                 m.bias.data.zero_()
+            # elif isinstance(m, nn.InstanceNorm2d):
+            #     m.weight.data.fill_(1)
+            #     m.bias.data.zero_()
+                
             #  elif isinstance(m, nn.BatchNorm2d):
             #      m.weight.data.fill_(1)
             #      m.bias.data.zero_()
