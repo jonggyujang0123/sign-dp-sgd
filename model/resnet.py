@@ -129,14 +129,15 @@ class ResNet(nn.Module):
             self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
             self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
         elif num_channel == 3:
+            layer_norm = False
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
                                    stride=1, padding=1, bias=False)
             # self.bn1 = nn.LayerNorm([64, input_size, input_size])
             self.bn1 = nn.InstanceNorm2d(64)
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size, layer_norm=False)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2, layer_norm=False)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4, layer_norm=False)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8, layer_norm=False)
+            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size, layer_norm=layer_norm)
+            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2, layer_norm=layer_norm)
+            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4, layer_norm=layer_norm)
+            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8, layer_norm=layer_norm)
             self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
         
         
@@ -144,7 +145,7 @@ class ResNet(nn.Module):
         
         # Initialize 
         # if input_size == 32 or 128:
-        self.init_weights()
+        # self.init_weights()
         
 
     def _make_layer(self, block, planes, num_blocks, stride, input_size, layer_norm=True):

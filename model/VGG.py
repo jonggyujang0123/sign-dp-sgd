@@ -54,11 +54,16 @@ cfg = {
 class VGG(nn.Module):
     def __init__(self, vgg_name, num_classes=10, num_channel=3, input_size=32):
         super(VGG, self).__init__()
+        if num_channel == 1:
+            self.layer_norm = True
+        else:
+            self.layer_norm = False
         self.input_size = input_size
         self.input_channel = num_channel
         self.features = self._make_layers(cfg[vgg_name])
         self.classifier = nn.Linear(512, num_classes)
         self.init_weights()
+        
     def forward(self, x):
         out = self.features(x)
         out = out.view(out.size(0), -1)
@@ -75,7 +80,7 @@ class VGG(nn.Module):
             else:
                 layers += [
                     nn.Conv2d(in_channels, x, kernel_size=3, padding=1),
-                    nn.LayerNorm([x, self.input_size, self.input_size]),
+                    nn.LayerNorm([x, self.input_size, self.input_size]) if self.layer_norm else nn.InstanceNorm2d(x),
                     #  nn.BatchNorm2d(x),
                     nn.ReLU(),
                 ]
