@@ -54,7 +54,7 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 			# 	CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 10 --lr 0.003 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.95 #--decay "45"
 			# else
 			# fi
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 50 --lr 0.003 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.95 #--decay "45"	
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 50 --lr 0.003 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.97 #--decay "45"	
 			
 		done
 	done
