@@ -67,9 +67,9 @@ echo "==============================================="
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet10 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.002 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 8 --lr 0.002 --clip-grad 1.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet34 --batch-size 50 --lot-size 250 --epochs 8 --lr 0.002 --clip-grad 1.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet50 --batch-size 25 --lot-size 250 --epochs 8 --lr 0.002 --clip-grad 1.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 8 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet34 --batch-size 50 --lot-size 250 --epochs 8 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet50 --batch-size 25 --lot-size 250 --epochs 8 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.9 --img-size 128 #--decay "45"
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg11 --batch-size 25 --lot-size 100 --epochs 100 --lr 0.0006 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 --img-size 224 #--decay "45"
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg13 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg16 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
