@@ -80,9 +80,9 @@ def args_to_config(args, config):
     
     if "vote" in config.optimizer.name:
         config.n_worker = 3
-        config.lot_size = config.lot_size // config.n_worker
+        # config.lot_size = config.lot_size // config.n_worker
         # config.batch_size = config.batch_size // config.n_worker
-        assert config.lot_size >= config.batch_size
+        # assert config.lot_size >= config.batch_size
     else:
         config.n_worker = 1
     return config

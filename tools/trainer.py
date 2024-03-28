@@ -118,6 +118,7 @@ def train(
             #     grads  = grads.detach() + config.optimizer.weight_decay * param.data.detach().unsqueeze(0) / config.lot_size
             #     grads = clip_grad(grads)
             #     lot_grad.add_(grads)
+            
             if step % (config.lot_size//config.batch_size) == 0 or step == Steps:
                 sanitizer.update(model, scheduler.get_lr()[0])
             # sanitizer.zero_grad()
