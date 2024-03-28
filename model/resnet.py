@@ -119,7 +119,7 @@ class ResNet(nn.Module):
     def __init__(self, block, num_blocks, num_classes=10, num_channel=3, input_size=32):
         super(ResNet, self).__init__()
         self.in_planes = 64
-        if num_channel == 1:
+        if True:
             self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
                                    stride=1, padding=1, bias=False)
             self.bn1 = nn.LayerNorm([64, input_size, input_size])

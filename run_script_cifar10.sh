@@ -43,6 +43,7 @@ EPS="
 0.5
 1.0
 2.0
+4.0
 8.0
 "
 
@@ -53,7 +54,7 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 			# 	CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 10 --lr 0.003 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.95 #--decay "45"
 			# else
 			# fi
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 20 --lr 0.002 --clip-grad 3.0 --img-size 128 --epsilon $eps --img-size 128 --decay "16, 19" #--decay "45"	
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58" --epsilon $eps #--decay "45"	
 			
 		done
 	done
@@ -66,15 +67,13 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet10 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.002 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 20 --lr 0.002 --clip-grad 3.0 --img-size 128 --decay "16, 19"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet34 --batch-size 50 --lot-size 250 --epochs 20 --lr 0.002 --clip-grad 3.0 --img-size 128 --decay "16, 19"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet50 --batch-size 25 --lot-size 250 --epochs 20 --lr 0.002 --clip-grad 3.0 --img-size 128 --decay "16, 19"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg11 --batch-size 25 --lot-size 100 --epochs 100 --lr 0.0006 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 --img-size 224 #--decay "45"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg13 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg16 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg19 --batch-size 50 --lot-size 100 --epochs 15 --lr 0.001 --clip-grad 3.0 --scheduler ExponentialLR --gamma 0.985 #--decay "45"
-		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 5 --model ViT-B_16 --batch-size 9 --lot-size 54 --epochs 5 --lr 0.001 --clip-grad 3.0 --decay "4" --gamma 0.31 --img-size 224
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 5 --model ViT-B_32 --batch-size 12 --lot-size 84 --epochs 5 --lr 0.001 --clip-grad 3.0 --decay "4" --gamma 0.31 --img-size 224
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet10 --batch-size 50 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --batch-size 50 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet34 --batch-size 25 --lot-size 250 --epochs 100 --lr 0.002 --clip-grad 1.0 --decay "60, 95"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg11 --batch-size 50 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg13 --batch-size 25 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg16 --batch-size 25 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model vgg19 --batch-size 25 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --decay "58"
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --epochs 5 --model ViT-B_16 --batch-size 9 --lot-size 45 --epochs 5 --lr 0.001 --clip-grad 3.0 --decay "4" --gamma 0.31 --img-size 224
 	done
 fi

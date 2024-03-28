@@ -54,10 +54,10 @@ cfg = {
 class VGG(nn.Module):
     def __init__(self, vgg_name, num_classes=10, num_channel=3, input_size=32):
         super(VGG, self).__init__()
-        if num_channel == 1:
-            self.layer_norm = True
-        else:
-            self.layer_norm = False
+        # if num_channel == 1:
+            # self.layer_norm = True
+        # else:
+        self.layer_norm = True
         self.input_size = input_size
         self.input_channel = num_channel
         self.features = self._make_layers(cfg[vgg_name])
