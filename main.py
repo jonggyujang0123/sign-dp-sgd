@@ -76,6 +76,11 @@ def args_to_config(args, config):
         config.dataset.num_classes = 1
     elif config.dataset.name in ['blood', 'brain']:
         config.dataset.num_classes = 4
+        
+    if "vote" in config.optimizer.name:
+        config.n_worker = 3
+        config.lot_size = config.lot_size // config.n_worker
+        config.batch_size = config.batch_size // config.n_worker
     return config
 
 
