@@ -21,7 +21,7 @@ def build_optimizer(
         model,
         params,
         ):
-    n_worker = 3
+    n_worker = config.n_worker
     # Define SGD Optimizer
     optimizer = torch.optim.SGD(
             params=params,
