@@ -62,7 +62,7 @@ class VGG(nn.Module):
         self.input_channel = num_channel
         self.features = self._make_layers(cfg[vgg_name])
         self.classifier = nn.Linear(512, num_classes)
-        self.init_weights()
+        # self.init_weights()
         
     def forward(self, x):
         out = self.features(x)

@@ -36,9 +36,11 @@ def dataloader(config):
                                                   transform = transform_test)
     elif config.dataset.name == 'cifar10':
         # padding = 4 if config.dataset.privacy.epsilon == 0 else 0
+            
         transform_train = transforms.Compose([
-            transforms.RandomCrop((config.dataset.img_size, config.dataset.img_size), padding=4) if config.dataset.img_size == 32 else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)),
-            # transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
+            
+            transforms.RandomCrop((32, 32), padding=4) if  "ViT" not in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)),
+            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             # transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
