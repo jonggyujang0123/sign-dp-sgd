@@ -98,6 +98,9 @@ def main():
     # Build Dataset
     train_loader, test_loader = dataloader(config)
     config.q = config.lot_size / len(train_loader.dataset)
+    if "vote" in config.optimizer.name:
+        config.q = config.q * 2
+        
     config.len_epoch = int(len(train_loader.dataset) / config.lot_size)
     # Build Model
     model = build_model(config)
