@@ -198,7 +198,6 @@ def replace_bn_with_in(module):
         elif isinstance(child, nn.BatchNorm3d):
             setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
         else:
-            # 서브모듈이 BatchNorm이 아니라면, 그 서브모듈 내에서 재귀적으로 탐색을 계속한다.
             replace_bn_with_in(child)
 
 def ResNet10(num_classes=10, num_channel=3, input_size=32):

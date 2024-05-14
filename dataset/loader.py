@@ -38,8 +38,8 @@ def dataloader(config):
         # padding = 4 if config.dataset.privacy.epsilon == 0 else 0
             
         transform_train = transforms.Compose([
+            transforms.RandomCrop((32, 32), padding=4) if  "ViT" not in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)),
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            transforms.RandomCrop((config.dataset.img_size, config.dataset.img_size), padding=4) if  "ViT" not in config.model.name else transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.2, 1.0)),
             # transforms.RandomRotation((-10,+10)),
             # transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
