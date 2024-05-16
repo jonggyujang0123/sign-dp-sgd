@@ -17,16 +17,11 @@ class BasicBlock(nn.Module):
 
         self.conv1 = nn.Conv2d(
             in_planes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
-        if layer_norm:
-            self.bn1 = nn.LayerNorm([planes, input_size, input_size])
-        else:
-            self.bn1 = nn.InstanceNorm2d(planes)
+        self.bn1 = nn.BatchNorm2d(planes)
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=1, padding=1, bias=False)
-        if layer_norm:
-            self.bn2 = nn.LayerNorm([planes, input_size, input_size])
-        else:
-            self.bn2 = nn.InstanceNorm2d(planes)
+        
+        self.bn2 = nn.BatchNorm2d(planes)
         
         #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
 
@@ -37,7 +32,8 @@ class BasicBlock(nn.Module):
                           kernel_size=1, stride=stride, bias=False),
                 #  nn.ReLU(),
                 # nn.InstanceNorm2d(self.expansion*planes) 
-                nn.LayerNorm([self.expansion*planes, input_size, input_size]) if layer_norm else nn.InstanceNorm2d(self.expansion*planes),
+                #  nn.LayerNorm([self.expansion*planes, input_size, input_size]) if layer_norm else nn.InstanceNorm2d(self.expansion*planes),
+                nn.BatchNorm2d(self.expansion*planes)
                 #  nn.BatchNorm2d(self.expansion*planes, track_running_stats=False),
             )
         self.main_module = nn.Sequential(
@@ -61,28 +57,17 @@ class BasicBlock(nn.Module):
 class Bottleneck(nn.Module):
     expansion = 4
 
-    def __init__(self, in_planes, planes, stride=1, input_size=32, layer_norm=True):
+    def __init__(self, in_planes, planes, stride=1, input_size=32):
         super(Bottleneck, self).__init__()
         self.conv1 = nn.Conv2d(in_planes, planes, kernel_size=1, bias=False)
-        if layer_norm:
-        #  self.bn1 = nn.BatchNorm2d(planes, track_running_stats=False)
-            self.bn1 = nn.LayerNorm([planes, input_size*stride, input_size*stride])
-        else:
-            self.bn1 = nn.InstanceNorm2d(planes)
+        self.bn1 = nn.BatchNorm2d(planes)
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=stride, padding=1, bias=False)
         #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
-        if layer_norm:
-            self.bn2 = nn.LayerNorm([planes, input_size, input_size])
-        else:
-            self.bn2 = nn.InstanceNorm2d(planes)
+        self.bn2 = nn.BatchNorm2d(planes)
         self.conv3 = nn.Conv2d(planes, self.expansion *
                                planes, kernel_size=1, bias=False)
-        #  self.bn3 = nn.BatchNorm2d(self.expansion*planes, track_running_stats=False)
-        if layer_norm:
-            self.bn3 = nn.LayerNorm([self.expansion*planes, input_size, input_size])
-        else:
-            self.bn3 = nn.InstanceNorm2d(self.expansion*planes)
+        self.bn3 = nn.BatchNorm2d(self.expansion*planes)
 
 
         self.main_module = nn.Sequential(
@@ -101,8 +86,8 @@ class Bottleneck(nn.Module):
                 nn.Conv2d(in_planes, self.expansion*planes,
                           kernel_size=1, stride=stride, bias=False),
                 #  nn.ReLU(),
-                nn.LayerNorm([self.expansion*planes, input_size, input_size]),
-                #  nn.BatchNorm2d(self.expansion*planes, track_running_stats=False)
+                # nn.LayerNorm([self.expansion*planes, input_size, input_size]),
+                nn.BatchNorm2d(self.expansion*planes)
             )
     def forward(self, x):
         #  out = F.relu(self.bn1(self.conv1(x)))
@@ -119,40 +104,23 @@ class ResNet(nn.Module):
     def __init__(self, block, num_blocks, num_classes=10, num_channel=3, input_size=32):
         super(ResNet, self).__init__()
         self.in_planes = 64
-        if True:
-            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
-                                   stride=1, padding=1, bias=False)
-            self.bn1 = nn.LayerNorm([64, input_size, input_size])
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
-            self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
-        elif num_channel == 3:
-            layer_norm = False
-            self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
-                                   stride=1, padding=1, bias=False)
-            # self.bn1 = nn.LayerNorm([64, input_size, input_size])
-            self.bn1 = nn.InstanceNorm2d(64)
-            self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size, layer_norm=layer_norm)
-            self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2, layer_norm=layer_norm)
-            self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4, layer_norm=layer_norm)
-            self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8, layer_norm=layer_norm)
-            self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
+        self.conv1 = nn.Conv2d(num_channel, 64, kernel_size=3,
+                               stride=1, padding=1, bias=False)
+        self.bn1 = nn.BatchNorm2d(64)
+        self.layer1 = self._make_layer(block, 64, num_blocks[0], stride=1, input_size=input_size)
+        self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2, input_size=input_size//2)
+        self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2, input_size=input_size//4)
+        self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2, input_size=input_size//8)
+        self.linear = nn.Linear(512*block.expansion * int(input_size / 32)**2, num_classes)
         
         
         self.avg_pool = nn.AvgPool2d(4,4)
-        
-        # Initialize 
-        # if input_size == 32 or 128:
-        # self.init_weights()
-        
 
-    def _make_layer(self, block, planes, num_blocks, stride, input_size, layer_norm=True):
+    def _make_layer(self, block, planes, num_blocks, stride, input_size):
         strides = [stride] + [1]*(num_blocks-1)
         layers = []
         for stride in strides:
-            layers.append(block(self.in_planes, planes, stride, input_size, layer_norm=layer_norm))
+            layers.append(block(self.in_planes, planes, stride, input_size))
             self.in_planes = planes * block.expansion
         return nn.Sequential(*layers)
 
@@ -261,13 +229,19 @@ def replace_bn_with_gn(module, num_groups):
 
 def ResNet10(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
-        return ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+        model =ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+        replace_bn_with_gn(model,8)
+        print(model)
+        return model
     else:
         raise NotImplementedError
 
 def ResNet18(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
-        return ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+        model = ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
+        replace_bn_with_gn(model,8)
+        print(model)
+        return model
     else:
         model = torchvision.models.resnet18(weights='IMAGENET1K_V1')
         if num_channel == 1:
