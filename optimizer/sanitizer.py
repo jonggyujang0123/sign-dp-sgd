@@ -33,7 +33,7 @@ class SANITIZER_SIGNSGD():
         self.lot_size = config.lot_size
         self.clip_grad = process_grad_batch( 
                 norm=config.optimizer.clip_norm,
-                clip_val=config.optimizer.clip_val,
+                clip_val=config.optimizer.clip_val_per_layer,
                 )
     def save_grad(self, ft_per_sample_grads, model):
         # norm = None 

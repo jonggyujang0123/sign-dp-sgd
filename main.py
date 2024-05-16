@@ -108,8 +108,8 @@ def main():
     n_layers = len(
             [(n, p) for n, p in model.named_parameters() if p.requires_grad]
             )
-    original_clip_val = config.optimizer.clip_val
-    config.optimizer.clip_val = config.optimizer.clip_val / np.sqrt(n_layers)
+    # config.optimizer.original_clip_val = config.optimizer.clip_val
+    config.optimizer.clip_val_per_layer = config.optimizer.clip_val / np.sqrt(n_layers)
     
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # Build Optimizer
@@ -141,9 +141,9 @@ def main():
         accountant=accountant,
         scheduler=scheduler,
         )
-    np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{original_clip_val}.npy'),
+    np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{config.optimizer.clip_val}.npy'),
             [train_acc, test_acc, eps, delta])
-    print(f'Saved File: {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{original_clip_val}.npy')
+    print(f'Saved File: {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{config.optimizer.clip_val}.npy')
     #  model.cpu()
     #  del model
     #  gc.collect()
