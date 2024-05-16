@@ -36,7 +36,14 @@ class SANITIZER_SIGNSGD():
                 clip_val=config.optimizer.clip_val,
                 )
     def save_grad(self, ft_per_sample_grads, model):
-        
+        # norm = None 
+        ## compute norm of each sample
+        # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
+        #     if norm is None:
+        #         norm = torch.zeros(grads.shape[0]).to(grads.device)
+        #     grads_norm = torch.norm((grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size).view(grads.shape[0], -1), dim=1) ** 2
+        #     norm += grads_norm
+        # norm = torch.sqrt(norm)
         for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
             grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size
             grads = self.clip_grad(grads)

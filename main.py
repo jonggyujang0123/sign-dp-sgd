@@ -58,7 +58,7 @@ def args_to_config(args, config):
         decay = [int(item) for item in args.decay.split(',')]
         config.scheduler.milestones = decay
     if args.clip_grad is not None:
-        config.optimizer.clip_value = args.clip_grad
+        config.optimizer.clip_val = args.clip_grad
     if args.weight_decay is not None:
         config.optimizer.weight_decay = args.weight_decay
         
@@ -104,6 +104,13 @@ def main():
     config.len_epoch = int(len(train_loader.dataset) / config.lot_size)
     # Build Model
     model = build_model(config)
+    
+    n_layers = len(
+            [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+            )
+    original_clip_val = config.optimizer.clip_val
+    config.optimizer.clip_val = config.optimizer.clip_val / np.sqrt(n_layers)
+    
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # Build Optimizer
     optimizer, sanitizer, accountant, scheduler = build_optimizer(
@@ -134,9 +141,9 @@ def main():
         accountant=accountant,
         scheduler=scheduler,
         )
-    np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}.npy'),
+    np.save(os.path.join('./results/', f'{config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{original_clip_val}.npy'),
             [train_acc, test_acc, eps, delta])
-    print(f'Saved File: {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.privacy.eps}_{config.lot_size}.npy')
+    print(f'Saved File: {config.dataset.name}_{config.optimizer.name}_{config.model.name}_{config.epochs}_{config.privacy.eps}_{config.privacy.delta}_{config.lot_size}_{original_clip_val}.npy')
     #  model.cpu()
     #  del model
     #  gc.collect()

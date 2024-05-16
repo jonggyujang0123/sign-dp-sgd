@@ -64,3 +64,67 @@ mv train fer2013/
 mv test fer2013/
 ```
 
+## 3. Run Scripts
+
+
+### MNIST
+
+```bash
+bash run_script_MNIST.sh logistic all 0
+bash run_script_MNIST.sh gaussian all 1
+bash run_script_MNIST.sh logistic_vote eps 0
+bash run_script_MNIST.sh gaussian_vote eps 1
+bash run_script_MNIST.sh logistic_vote model 0
+bash run_script_MNIST.sh gaussian_vote model 1
+bash run_script_MNIST.sh sgd_vote model 0
+```
+
+### CIFAR-10
+
+```bash
+bash run_script_cifar10_from_scratch.sh logistic all 0
+bash run_script_cifar10_from_scratch.sh gaussian all 1
+```
+
+```bash
+bash run_script_cifar10.sh logistic all 0
+bash run_script_cifar10.sh gaussian all 1
+bash run_script_cifar10.sh sgd model 0
+bash run_script_cifar10.sh sgd_p model 1
+```
+
+### CelebA
+```bash
+bash run_script_celeba.sh logistic all 0
+bash run_script_celeba.sh gaussian all 1
+bash run_script_celeba.sh sgd model 0
+```
+
+### brain
+```bash
+bash run_script_brain.sh logistic all 0
+bash run_script_brain.sh gaussian all 1
+bash run_script_brain.sh sgd model 0
+bash run_script_brain.sh sgd_p model 1
+```
+
+
+### Blood
+```bash
+bash run_script_blood.sh logistic all 0
+bash run_script_blood.sh gaussian all 1
+bash run_script_blood.sh sgd model 0
+bash run_script_blood.sh sgd_p model 1
+```
+
+
+### chest
+```bash
+bash run_script_chest.sh logistic all 0
+bash run_script_chest.sh gaussian all 1
+bash run_script_chest.sh sgd model 0
+bash run_script_chest.sh sgd_p model 1
+```
+
+
+

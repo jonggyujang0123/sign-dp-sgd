@@ -29,8 +29,6 @@ else
 	configs/sign_dp_lo_sgd_vote.yml
 	configs/sign_dp_sgd_vote.yml
 	configs/sign_sgd_vote.yml
-	configs/sign_sgd_p.yml
-	configs/sign_sgd_p_vote.yml
 	"
 fi
 
@@ -41,20 +39,77 @@ fi
 # configs/sign_dp_sgd.yml
 # "
 
-# echo "==================== MNIST ===================="
-# echo "==================== BATCH_SIZE =============="
-# echo "==============================================="
 
 
-# if [ "$EXP" = "all" ] || [ "$EXP" = "batch" ]; then
-# 	for config in $CONFIGS;	do
-# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 100
-# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 250
-# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 500
-# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 1000
-# 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 2000
-# 	done
-# fi
+echo "==================== MNIST ===================="
+echo "==================== epoch =============="
+echo "==============================================="
+
+
+if [ "$EXP" = "all" ] || [ "$EXP" = "epoch" ]; then
+	for config in $CONFIGS;	do
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 10
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 
+	done
+fi
+
+
+echo "==================== MNIST ===================="
+echo "==================== clip_grad =============="
+echo "==============================================="
+
+
+if [ "$EXP" = "all" ] || [ "$EXP" = "clip" ]; then
+	for config in $CONFIGS;	do
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 1.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 2.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 3.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 4.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 5.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 6.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 7.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 8.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 9.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 10.0
+	done
+fi
+
+echo "==================== MNIST ===================="
+echo "==================== Delta =============="
+echo "==============================================="
+
+
+if [ "$EXP" = "all" ] || [ "$EXP" = "delta" ]; then
+	for config in $CONFIGS;	do
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-4
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-6
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-7
+	done
+fi
+
+
+
+echo "==================== MNIST ===================="
+echo "==================== BATCH_SIZE =============="
+echo "==============================================="
+
+
+
+if [ "$EXP" = "all" ] || [ "$EXP" = "delta" ]; then
+	for config in $CONFIGS;	do
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 100
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 250
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 500
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 1000
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 2000
+	done
+fi
 
 echo "==================== MNIST ===================="
 echo "==================== epsilon =============="
