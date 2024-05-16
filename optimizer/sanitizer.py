@@ -9,11 +9,12 @@ class process_grad_batch():
         self.norm = norm
         self.clip_val = clip_val
 
-    def __call__(self, grad):
+    def __call__(self, grad, norm):
         if self.norm == 2:
             n = grad.shape[0]
-            flat_g = grad.reshape(n, -1)
-            scale = self.clip_val / torch.norm(flat_g, dim=1)
+#            flat_g = grad.reshape(n, -1)
+#            scale = self.clip_val / torch.norm(flat_g, dim=1)
+            scale = self.clip_val / norm
             scale[scale>1] = 1
             p_dim = len(grad.shape)
             scaling = scale.view([n] + [1]*(p_dim-1))
@@ -36,17 +37,17 @@ class SANITIZER_SIGNSGD():
                 clip_val=config.optimizer.clip_val_per_layer,
                 )
     def save_grad(self, ft_per_sample_grads, model):
-        # norm = None 
-        ## compute norm of each sample
-        # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
-        #     if norm is None:
-        #         norm = torch.zeros(grads.shape[0]).to(grads.device)
-        #     grads_norm = torch.norm((grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size).view(grads.shape[0], -1), dim=1) ** 2
-        #     norm += grads_norm
-        # norm = torch.sqrt(norm)
+        norm = None 
+        # compute norm of each sample
+        for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
+            if norm is None:
+                norm = torch.zeros(grads.shape[0]).to(grads.device)
+            grads_norm = torch.norm((grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size).view(grads.shape[0], -1), dim=1) ** 2
+            norm += grads_norm
+        norm = torch.sqrt(norm)
         for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
             grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size
-            grads = self.clip_grad(grads)
+            grads = self.clip_grad(grads, norm)
             lot_grad.add_(grads.cpu())
 
     def sanitize(self, grad):

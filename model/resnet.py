@@ -184,21 +184,80 @@ class ResNet(nn.Module):
         out = self.linear(out)
         return out
 
-def replace_bn_with_in(module):
+
+def replace_bn_with_gn(module, num_groups):
     """
     모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
-    해당하는 InstanceNorm 레이어로 교체하는 함수.
+    GroupNorm 레이어로 교체하는 함수.
     """
-    # 모듈을 순회하며 서브모듈을 찾는다.
     for name, child in module.named_children():
         if isinstance(child, nn.BatchNorm1d):
-            setattr(module, name, nn.InstanceNorm1d(child.num_features, affine=True))
+            # Create a new GroupNorm layer with the same parameters
+            group_norm = nn.GroupNorm(
+                num_groups=num_groups,
+                num_channels=child.num_features,
+                eps=child.eps,
+                affine=child.affine
+            )
+            # Copy the weights and biases from the BatchNorm1d layer to the GroupNorm layer
+            if child.affine:
+                group_norm.weight.data = child.weight.data.clone()
+                group_norm.bias.data = child.bias.data.clone()
+
+            # Replace the BatchNorm1d layer with the GroupNorm layer
+            setattr(module, name, group_norm)
+
         elif isinstance(child, nn.BatchNorm2d):
-            setattr(module, name, nn.InstanceNorm2d(child.num_features, affine=True))
+            # Create a new GroupNorm layer with the same parameters
+            group_norm = nn.GroupNorm(
+                num_groups=num_groups,
+                num_channels=child.num_features,
+                eps=child.eps,
+                affine=child.affine
+            )
+            # Copy the weights and biases from the BatchNorm2d layer to the GroupNorm layer
+            if child.affine:
+                group_norm.weight.data = child.weight.data.clone()
+                group_norm.bias.data = child.bias.data.clone()
+
+            # Replace the BatchNorm2d layer with the GroupNorm layer
+            setattr(module, name, group_norm)
+
         elif isinstance(child, nn.BatchNorm3d):
-            setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
+            # Create a new GroupNorm layer with the same parameters
+            group_norm = nn.GroupNorm(
+                num_groups=num_groups,
+                num_channels=child.num_features,
+                eps=child.eps,
+                affine=child.affine
+            )
+            # Copy the weights and biases from the BatchNorm3d layer to the GroupNorm layer
+            if child.affine:
+                group_norm.weight.data = child.weight.data.clone()
+                group_norm.bias.data = child.bias.data.clone()
+
+            # Replace the BatchNorm3d layer with the GroupNorm layer
+            setattr(module, name, group_norm)
+
         else:
-            replace_bn_with_in(child)
+            # Recursively apply to child modules
+            replace_bn_with_gn(child, num_groups)
+
+#def replace_bn_with_in(module):
+#    """
+#    모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
+#    해당하는 InstanceNorm 레이어로 교체하는 함수.
+#    """
+#    # 모듈을 순회하며 서브모듈을 찾는다.
+#    for name, child in module.named_children():
+#        if isinstance(child, nn.BatchNorm1d):
+#            setattr(module, name, nn.InstanceNorm1d(child.num_features, affine=True))
+#        elif isinstance(child, nn.BatchNorm2d):
+#            setattr(module, name, nn.InstanceNorm2d(child.num_features, affine=True))
+#        elif isinstance(child, nn.BatchNorm3d):
+#            setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
+#        else:
+#            replace_bn_with_in(child)
 
 def ResNet10(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
@@ -213,7 +272,7 @@ def ResNet18(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet18(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_in(model)
+        replace_bn_with_gn(model, 8)
         model.fc = nn.Linear(512, num_classes)
         return model
 
@@ -225,7 +284,8 @@ def ResNet34(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet34(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_in(model)
+        replace_bn_with_gn(model, 8)
+#        replace_bn_with_in(model)
         model.fc = nn.Linear(512, num_classes)
         return model
 
@@ -237,7 +297,8 @@ def ResNet50(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet50(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_in(model)
+        replace_bn_with_gn(model, 8)
+#        replace_bn_with_in(model)
         model.fc = nn.Linear(2048, num_classes)
         return model
 
@@ -249,7 +310,8 @@ def ResNet101(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet101(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_in(model)
+        replace_bn_with_gn(model, 8)
+#        replace_bn_with_in(model)
         model.fc = nn.Linear(2048, num_classes)
         return model
     # return ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
@@ -262,7 +324,8 @@ def ResNet152(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet152(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_in(model)
+#        replace_bn_with_in(model)
+        replace_bn_with_gn(model, 8)
         model.fc = nn.Linear(2048, num_classes)
         return model
 
