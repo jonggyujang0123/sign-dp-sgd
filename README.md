@@ -72,8 +72,8 @@ mv test fer2013/
 ```bash
 bash run_script_MNIST.sh logistic all 0 (o)
 bash run_script_MNIST.sh gaussian all 1 (o)
-bash run_script_MNIST.sh logistic_vote eps 0
-bash run_script_MNIST.sh gaussian_vote eps 1
+bash run_script_MNIST.sh logistic_vote eps 0 (o)
+bash run_script_MNIST.sh gaussian_vote eps 1 (o)
 bash run_script_MNIST.sh logistic_vote model 0
 bash run_script_MNIST.sh gaussian_vote model 1
 bash run_script_MNIST.sh sgd_vote model 0
