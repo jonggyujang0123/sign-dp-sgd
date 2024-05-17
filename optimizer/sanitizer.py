@@ -39,7 +39,7 @@ class SANITIZER_SIGNSGD():
         per_sample_clip_factor = (
             self.clip_grad.clip_val / (per_sample_norms + 1e-6)
             ).clamp(max=1.0)
-
+        
         self.log_grads = [
             lot_grad.add_(self.clip_grad(grads, per_sample_clip_factor).cpu()) for grads, lot_grad in zip(ft_per_sample_grads.values(), self.lot_grads)
         ]
