@@ -50,12 +50,12 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "epoch" ]; then
 	for config in $CONFIGS;	do
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 10
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 --decay "22"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 --decay "27"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 --decay "32"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 --decay "37"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --decay "11"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --decay "13"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 --decay "17"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 --decay "21"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 --decay "25"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 --decay "29"
 	done
 fi
 
@@ -67,13 +67,13 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "clip" ]; then
 	for config in $CONFIGS;	do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 0.1
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 0.3
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 1.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 3.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 10.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 30.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 100.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 0.1
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 0.3
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 1.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 3.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 10.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 30.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --clip-grad 100.0
 	done
 fi
 
@@ -84,9 +84,9 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "delta" ]; then
 	for config in $CONFIGS;	do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-4
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-6
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --delta 1e-7
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --delta 1e-4
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --delta 1e-6
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --delta 1e-7
 	done
 fi
 
@@ -100,11 +100,11 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "delta" ]; then
 	for config in $CONFIGS;	do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 100
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 250
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 500
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 1000
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --lot-size 2000
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --lot-size 100
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --lot-size 250
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --lot-size 500
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --lot-size 1000
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --lot-size 2000
 	done
 fi
 
@@ -148,14 +148,14 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet18
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet34
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet50
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg11
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 9 --img-size 224 --decay "4" --lot-size 45 --lr 0.0001 --gamma 0.31 --clip-grad 4.0
 	done
 fi

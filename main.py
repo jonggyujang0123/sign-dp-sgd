@@ -110,7 +110,7 @@ def main():
             )
     config.optimizer.original_clip_val = config.optimizer.clip_val
     # config.optimizer.clip_val_per_layer = config.optimizer.clip_val / np.sqrt(n_layers)
-    config.optimizer.clip_val_per_layer = config.optimizer.clip_val
+    config.optimizer.clip_val_per_layer = config.optimizer.clip_val # Note: CLip by global norm, If you want to clip by layer norm, please uncomment the above line and revise sanitizer.py accordingly
     
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # Build Optimizer
