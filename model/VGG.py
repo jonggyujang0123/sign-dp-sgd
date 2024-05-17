@@ -158,22 +158,22 @@ def replace_bn_with_gn(module, num_groups):
 
 def VGG19(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG19", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model,32)
     return model
 
 def VGG16(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG16", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model,32)
     return model
 
 def VGG13(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG13", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model,32)
     return model
 
 def VGG11(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG11", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model,32)
     return model
 
 

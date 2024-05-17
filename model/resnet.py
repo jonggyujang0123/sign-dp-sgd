@@ -230,7 +230,7 @@ def replace_bn_with_gn(module, num_groups):
 def ResNet10(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model =ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,32)
         return model
     else:
         raise NotImplementedError
@@ -244,7 +244,7 @@ def ResNet18(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet18(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_gn(model, 8)
+        replace_bn_with_gn(model, 32)
         model.fc = nn.Linear(512, num_classes)
         return model
 
@@ -252,13 +252,13 @@ def ResNet18(num_classes=10, num_channel=3, input_size=32):
 def ResNet34(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,32)
         return model
     else:
         model = torchvision.models.resnet34(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_gn(model, 8)
+        replace_bn_with_gn(model, 32)
 #        replace_bn_with_in(model)
         model.fc = nn.Linear(512, num_classes)
         return model
@@ -273,7 +273,7 @@ def ResNet50(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet50(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_gn(model, 8)
+        replace_bn_with_gn(model, 32)
 #        replace_bn_with_in(model)
         model.fc = nn.Linear(2048, num_classes)
         return model
@@ -288,7 +288,7 @@ def ResNet101(num_classes=10, num_channel=3, input_size=32):
         model = torchvision.models.resnet101(weights='IMAGENET1K_V1')
         if num_channel == 1:
             model.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
-        replace_bn_with_gn(model, 8)
+        replace_bn_with_gn(model, 32)
 #        replace_bn_with_in(model)
         model.fc = nn.Linear(2048, num_classes)
         return model
@@ -298,7 +298,7 @@ def ResNet101(num_classes=10, num_channel=3, input_size=32):
 def ResNet152(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,32)
         return model
     else:
         model = torchvision.models.resnet152(weights='IMAGENET1K_V1')
