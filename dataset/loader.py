@@ -23,7 +23,7 @@ def dataloader(config):
         transform_train = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
-            transforms.Normalize((0.5,), (0.5,))
+            transforms.Normalize((0.5,), (0.22,))
         ])
         transform_test = transform_train
         dataset_train = torchvision.datasets.MNIST(root='./data',
@@ -43,13 +43,13 @@ def dataloader(config):
             # transforms.RandomRotation((-10,+10)),
             # transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
             #  transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))
         ])
         transform_test = transforms.Compose([
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
             #  transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))
         ])
         dataset_train = torchvision.datasets.CIFAR10(root='./data',
@@ -93,13 +93,13 @@ def dataloader(config):
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.9, 1.1)),
             transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         ])
         transform_test = transforms.Compose([
             transforms.CenterCrop((160, 160)),
             transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
             transforms.ToTensor(),
-            transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
             #  transforms.Normalize((0.4914, 0.4822, 0.4465), (0.247, 0.243, 0.261))
         ])
         dataset_train = torchvision.datasets.CelebA(root='./data',

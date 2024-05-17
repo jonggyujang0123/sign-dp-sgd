@@ -108,8 +108,8 @@ def main():
     n_layers = len(
             [(n, p) for n, p in model.named_parameters() if p.requires_grad]
             )
-    # config.optimizer.original_clip_val = config.optimizer.clip_val
-#    config.optimizer.clip_val_per_layer = config.optimizer.clip_val / np.sqrt(n_layers)
+    config.optimizer.original_clip_val = config.optimizer.clip_val
+    # config.optimizer.clip_val_per_layer = config.optimizer.clip_val / np.sqrt(n_layers)
     config.optimizer.clip_val_per_layer = config.optimizer.clip_val
     
     config.model_numel = sum(p.numel() for p in model.parameters() if p.requires_grad)

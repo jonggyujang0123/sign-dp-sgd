@@ -48,14 +48,14 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "epoch" ]; then
 	for config in $CONFIGS;	do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 10
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 --decay "22"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 --decay "27"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 --decay "32"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 --decay "37"
 	done
 fi
 
@@ -67,16 +67,13 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "clip" ]; then
 	for config in $CONFIGS;	do
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 0.1
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 0.3
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 1.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 2.0
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 3.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 4.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 5.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 6.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 7.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 8.0
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 9.0
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 10.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 30.0
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --clip-grad 100.0
 	done
 fi
 
@@ -159,6 +156,6 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg19 
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 9 --img-size 224 --decay "4" --lot-size 45 --lr 0.0001 --gamma 0.31
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5 --model ViT-B_16 --batch-size 9 --img-size 224 --decay "4" --lot-size 45 --lr 0.0001 --gamma 0.31 --clip-grad 4.0
 	done
 fi

@@ -10,7 +10,7 @@ python setup.py develop
 pip install tqdm scipy six pyyaml Easydict einops ml-collections
 pip install -U albumentations
 pip install torchsampler
-
+pip install opt-einsum
 ```
 
 - Download dataset( celeba)

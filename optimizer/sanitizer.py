@@ -2,6 +2,7 @@
 import torch
 import math
 import numpy as np
+from opt_einsum import contract
 
 
 class process_grad_batch():
@@ -9,17 +10,9 @@ class process_grad_batch():
         self.norm = norm
         self.clip_val = clip_val
 
-    def __call__(self, grad, norm):
+    def __call__(self, grad, per_sample_clip_factor):
         if self.norm == 2:
-            n = grad.shape[0]
-#            flat_g = grad.reshape(n, -1)
-#            scale = self.clip_val / torch.norm(flat_g, dim=1)
-            scale = self.clip_val / norm
-            scale[scale>1] = 1
-            p_dim = len(grad.shape)
-            scaling = scale.view([n] + [1]*(p_dim-1))
-            grad *= scaling
-            grad = torch.sum(grad, dim=0)
+            grad = contract('i...,i->...', grad, per_sample_clip_factor)
             return grad
 
         else:
@@ -37,18 +30,24 @@ class SANITIZER_SIGNSGD():
                 clip_val=config.optimizer.clip_val_per_layer,
                 )
     def save_grad(self, ft_per_sample_grads, model):
-        norm = None 
-        # compute norm of each sample
-        for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
-            if norm is None:
-                norm = torch.zeros(grads.shape[0]).to(grads.device)
-            grads_norm = torch.norm((grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size).view(grads.shape[0], -1), dim=1) ** 2
-            norm += grads_norm
-        norm = torch.sqrt(norm)
-        for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
-            grads  = grads.detach() + self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size
-            grads = self.clip_grad(grads, norm)
-            lot_grad.add_(grads.cpu())
+        
+        per_param_norms = [
+                g.reshape(len(g), -1).norm(2, dim=-1) for g in ft_per_sample_grads.values()
+            ]
+        per_sample_norms = torch.stack(per_param_norms, dim=1).norm(2, dim=1)
+
+        per_sample_clip_factor = (
+            self.clip_grad.clip_val / (per_sample_norms + 1e-6)
+            ).clamp(max=1.0)
+
+        self.log_grads = [
+            lot_grad.add_(self.clip_grad(grads, per_sample_clip_factor).cpu()) for grads, lot_grad in zip(ft_per_sample_grads.values(), self.lot_grads)
+        ]
+        
+        # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
+        #     # grads  = grads.detach() #+ self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size
+        #     grads = self.clip_grad(grads, per_sample_clip_factor)
+        #     lot_grad.add_(grads.cpu())
 
     def sanitize(self, grad):
         grad = torch.sign(grad)
