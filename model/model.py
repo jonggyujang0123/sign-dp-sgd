@@ -8,12 +8,10 @@ from model.ViT import setup_ViT
 class Dense(nn.Module):
     def __init__(self, in_features, out_features, activation=None):
         super(Dense, self).__init__()
-        hidden_features = in_features
+        hidden_features = in_features // 2
         self.model = nn.Sequential(
             nn.Flatten(),
             nn.Linear(in_features, hidden_features),
-            nn.ReLU(),
-            nn.Linear(hidden_features, hidden_features),
             nn.ReLU(),
             nn.Linear(hidden_features, hidden_features),
             nn.ReLU(),

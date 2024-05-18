@@ -98,7 +98,7 @@ echo "==============================================="
 
 
 
-if [ "$EXP" = "all" ] || [ "$EXP" = "delta" ]; then
+if [ "$EXP" = "all" ] || [ "$EXP" = "batch" ]; then
 	for config in $CONFIGS;	do
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --lot-size 100
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --lot-size 250
@@ -126,7 +126,7 @@ EPS="
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --epsilon $eps
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --epsilon 4.0 --clip-grad 3.0
 		done
 	done
 fi

@@ -115,7 +115,8 @@ def replace_bn_with_gn(module, num_groups):
             if child.affine:
                 group_norm.weight.data = child.weight.data.clone()
                 group_norm.bias.data = child.bias.data.clone()
-
+            group_norm.weight.requires_grad = False
+            group_norm.bias.requires_grad = False
             # Replace the BatchNorm1d layer with the GroupNorm layer
             setattr(module, name, group_norm)
 
@@ -131,7 +132,8 @@ def replace_bn_with_gn(module, num_groups):
             if child.affine:
                 group_norm.weight.data = child.weight.data.clone()
                 group_norm.bias.data = child.bias.data.clone()
-
+            group_norm.weight.requires_grad = False
+            group_norm.bias.requires_grad = False
             # Replace the BatchNorm2d layer with the GroupNorm layer
             setattr(module, name, group_norm)
 
@@ -147,7 +149,8 @@ def replace_bn_with_gn(module, num_groups):
             if child.affine:
                 group_norm.weight.data = child.weight.data.clone()
                 group_norm.bias.data = child.bias.data.clone()
-
+            group_norm.weight.requires_grad = False
+            group_norm.bias.requires_grad = False
             # Replace the BatchNorm3d layer with the GroupNorm layer
             setattr(module, name, group_norm)
 
