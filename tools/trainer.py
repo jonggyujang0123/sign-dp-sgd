@@ -87,7 +87,6 @@ def train(
 
     loader = iter(train_loader)
     Steps = len(train_loader)
-    lot_grads = [torch.zeros_like(param).to(config.device) for param in model.parameters()]
     for epoch in range(config.epochs):
         # test_loss, test_acc = evaluate(config, model, criterion, test_loader)
         train_loss.reset()

@@ -37,12 +37,10 @@ class SANITIZER_SIGNSGD():
         per_sample_norms = torch.stack(per_param_norms, dim=1).norm(2, dim=1)
 
         per_sample_clip_factor = (
-            self.clip_grad.clip_val / (per_sample_norms + 1e-6)
+            self.clip_grad.clip_val / (per_sample_norms + 1e-10)
             ).clamp(max=1.0)
-        
-        self.log_grads = [
-            lot_grad.add_(self.clip_grad(grads, per_sample_clip_factor).cpu()) for grads, lot_grad in zip(ft_per_sample_grads.values(), self.lot_grads)
-        ]
+        for grads, lot_grad in zip(ft_per_sample_grads.values(), self.lot_grads):
+            lot_grad.add_(self.clip_grad(grads, per_sample_clip_factor).cpu()) 
         
         # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), self.lot_grads):
         #     # grads  = grads.detach() #+ self.weight_decay * param.data.detach().unsqueeze(0) / self.lot_size

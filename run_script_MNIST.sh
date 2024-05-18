@@ -50,12 +50,12 @@ if [ "$EXP" = "all" ] || [ "$EXP" = "epoch" ]; then
 	for config in $CONFIGS;	do
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 5
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 10
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15 --decay "11"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --decay "13"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25 --decay "17"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30 --decay "21"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35 --decay "25"
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40 --decay "29"
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 15
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 25
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 30
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 35
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 40
 	done
 fi
 

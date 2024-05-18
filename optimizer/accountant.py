@@ -19,7 +19,7 @@ class dpsgd_accountant():
                  delta,
                  init_sigma=30,
                  interval=1.,
-                 rdp_orders=64.,
+                 rdp_orders=128.,
                  iterations=3,
                  ):
         self.compute_rdp = compute_rdp
@@ -32,7 +32,7 @@ class dpsgd_accountant():
         self.interval = interval
         self.iter = 0
         self.sigma = 0.0
-        self.orders = np.arange(2, rdp_orders, 0.1)
+        self.orders = np.arange(1.1, rdp_orders, 0.1)
         self.iterations = iterations
         self.get_sigma()
 

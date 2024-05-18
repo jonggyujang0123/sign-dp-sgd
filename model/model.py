@@ -12,9 +12,9 @@ class Dense(nn.Module):
         self.model = nn.Sequential(
             nn.Flatten(),
             nn.Linear(in_features, hidden_features),
-            nn.ReLU(),
+            nn.LeakyReLU(),
             nn.Linear(hidden_features, hidden_features),
-            nn.ReLU(),
+            nn.LeakyReLU(),
             nn.Linear(hidden_features, out_features)
             )
 

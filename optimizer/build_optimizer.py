@@ -158,9 +158,11 @@ def build_optimizer(
             gamma=config.scheduler.gamma,
         )
     elif config.scheduler.name == 'CosineAnnealingLR':
+        eta_min = optimizer.param_groups[0]['lr'] * 0.1
         scheduler = CosineAnnealingLR(
             optimizer = optimizer,
-            T_max = config.epochs
+            T_max = config.epochs,
+            eta_min= eta_min
             )
     else:
         raise NotImplementedError
