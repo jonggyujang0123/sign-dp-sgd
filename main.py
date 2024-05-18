@@ -123,7 +123,7 @@ def main():
         print(f'The value of sigma is {accountant.sigma}')
     elif config.optimizer.name == 'SignDPLoSGD' or config.optimizer.name == 'SignDPLoSGD_vote':
         print(f'The value of sigma is {accountant.sigma* math.pi / math.sqrt(3)}')
-    
+        
     # Build Criterion
     if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
         criterion = torch.nn.BCEWithLogitsLoss(weight=None, size_average=None, reduce=None, reduction='sum', pos_weight=None)

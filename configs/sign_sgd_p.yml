@@ -12,7 +12,7 @@ optimizer:
   name: P_SignSGD
   lr: 0.001
   clip_norm: 2
-  clip_val : 3.0
+  clip_val : 30.0
   weight_decay: 0.0
   momentum: 0.0
 scheduler:
