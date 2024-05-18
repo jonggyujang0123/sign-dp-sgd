@@ -58,7 +58,6 @@ class VGG(nn.Module):
         self.input_channel = num_channel
         self.features = self._make_layers(cfg[vgg_name])
         self.classifier = nn.Linear(512, num_classes)
-        # self.init_weights()
         
     def forward(self, x):
         out = self.features(x)
@@ -76,51 +75,18 @@ class VGG(nn.Module):
             else:
                 layers += [
                     nn.Conv2d(in_channels, x, kernel_size=3, padding=1),
-                    # nn.LayerNorm([x, self.input_size, self.input_size]) if self.layer_norm else nn.InstanceNorm2d(x),
                     nn.BatchNorm2d(x),
                     nn.ReLU(),
                 ]
                 in_channels = x
         layers += [nn.AvgPool2d(kernel_size=self.input_size, stride=self.input_size)]
         return nn.Sequential(*layers)
-    def init_weights(self):
-        for m in self.modules():
-            if isinstance(m, nn.Conv2d):
-                nn.init.kaiming_normal_(m.weight.data, mode='fan_out')
-                if m.bias is not None:
-                    m.bias.data.zero_()
-            elif isinstance(m, nn.Linear):
-                nn.init.normal_(m.weight.data, 0, 0.001)
-                m.bias.data.zero_()
-            elif isinstance(m, nn.BatchNorm2d):
-                m.weight.data.fill_(1)
-                m.bias.data.zero_()
 
 
 def replace_bn_with_gn(module, num_groups):
-    """
-    모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
-    GroupNorm 레이어로 교체하는 함수.
-    """
     for name, child in module.named_children():
-        if isinstance(child, nn.BatchNorm1d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm1d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
-            # Replace the BatchNorm1d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
 
-        elif isinstance(child, nn.BatchNorm2d):
+        if isinstance(child, nn.BatchNorm2d):
             # Create a new GroupNorm layer with the same parameters
             group_norm = nn.GroupNorm(
                 num_groups=num_groups,
@@ -132,26 +98,9 @@ def replace_bn_with_gn(module, num_groups):
             if child.affine:
                 group_norm.weight.data = child.weight.data.clone()
                 group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
+            group_norm.weight.requires_grad = True
+            group_norm.bias.requires_grad = True
             # Replace the BatchNorm2d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
-
-        elif isinstance(child, nn.BatchNorm3d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm3d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
-            # Replace the BatchNorm3d layer with the GroupNorm layer
             setattr(module, name, group_norm)
 
         else:
@@ -161,30 +110,36 @@ def replace_bn_with_gn(module, num_groups):
 
 def VGG19(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG19", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,32)
+    replace_bn_with_gn(model,8)
     return model
 
 def VGG16(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG16", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,32)
+    replace_bn_with_gn(model,8)
     return model
 
 def VGG13(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG13", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,32)
+    replace_bn_with_gn(model,8)
     return model
 
 def VGG11(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG11", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,32)
+    replace_bn_with_gn(model,8)
     return model
 
 
 def test():
     net = VGG("VGG11")
+    print(net)
     x = torch.randn(2, 3, 32, 32)
     y = net(x)
+    for name, param in net.named_parameters():
+        print(name)
+    
     print(y.size())
 
+if __name__ == "__main__":
+    test()
 
 # test()

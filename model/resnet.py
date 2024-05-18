@@ -22,34 +22,19 @@ class BasicBlock(nn.Module):
                                stride=1, padding=1, bias=False)
         
         self.bn2 = nn.BatchNorm2d(planes)
-        
-        #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
-
+        self.relu = nn.ReLU(inplace=True)
         self.shortcut = nn.Sequential()
         if stride != 1 or in_planes != self.expansion*planes:
             self.shortcut = nn.Sequential(
                 nn.Conv2d(in_planes, self.expansion*planes,
                           kernel_size=1, stride=stride, bias=False),
-                #  nn.ReLU(),
-                # nn.InstanceNorm2d(self.expansion*planes) 
-                #  nn.LayerNorm([self.expansion*planes, input_size, input_size]) if layer_norm else nn.InstanceNorm2d(self.expansion*planes),
                 nn.BatchNorm2d(self.expansion*planes)
-                #  nn.BatchNorm2d(self.expansion*planes, track_running_stats=False),
-            )
-        self.main_module = nn.Sequential(
-                self.conv1,
-                self.bn1,
-                nn.ReLU(),
-                self.conv2,
-                self.bn2,
             )
 
     def forward(self, x):
-        #  out = F.relu(self.bn1(self.conv1(x)))
-        #  out = self.bn2(self.conv2(out))
-        #  out += self.shortcut(x)
-        ou1 = self.main_module(x)
-        out = ou1 + self.shortcut(x)
+        out = F.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        out += self.shortcut(x)
         out = F.relu(out)
         return out
 
@@ -63,39 +48,24 @@ class Bottleneck(nn.Module):
         self.bn1 = nn.BatchNorm2d(planes)
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=stride, padding=1, bias=False)
-        #  self.bn2 = nn.BatchNorm2d(planes, track_running_stats=False)
         self.bn2 = nn.BatchNorm2d(planes)
         self.conv3 = nn.Conv2d(planes, self.expansion *
                                planes, kernel_size=1, bias=False)
         self.bn3 = nn.BatchNorm2d(self.expansion*planes)
 
-
-        self.main_module = nn.Sequential(
-                self.conv1,
-                self.bn1,
-                nn.ReLU(),
-                self.conv2,
-                self.bn2,
-                nn.ReLU(),
-                self.conv3,
-                self.bn3,
-            )
         self.shortcut = nn.Sequential()
         if stride != 1 or in_planes != self.expansion*planes:
             self.shortcut = nn.Sequential(
                 nn.Conv2d(in_planes, self.expansion*planes,
                           kernel_size=1, stride=stride, bias=False),
-                #  nn.ReLU(),
-                # nn.LayerNorm([self.expansion*planes, input_size, input_size]),
                 nn.BatchNorm2d(self.expansion*planes)
             )
+
     def forward(self, x):
-        #  out = F.relu(self.bn1(self.conv1(x)))
-        #  out = F.relu(self.bn2(self.conv2(out)))
-        #  out = self.bn3(self.conv3(out))
-        #  out += self.shortcut(x)
-        out1 = self.main_module(x)
-        out = out1 + self.shortcut(x)
+        out = F.relu(self.bn1(self.conv1(x)))
+        out = F.relu(self.bn2(self.conv2(out)))
+        out = self.bn3(self.conv3(out))
+        out += self.shortcut(x)
         out = F.relu(out)
         return out
 
@@ -124,22 +94,6 @@ class ResNet(nn.Module):
             self.in_planes = planes * block.expansion
         return nn.Sequential(*layers)
 
-    def init_weights(self):
-        for m in self.modules():
-            if isinstance(m, nn.Conv2d):
-                nn.init.kaiming_normal_(m.weight.data, mode='fan_out')
-                if m.bias is not None:
-                    m.bias.data.zero_()
-            elif isinstance(m, nn.Linear):
-                nn.init.normal_(m.weight.data, mean=0, std=0.001)
-                m.bias.data.zero_()
-            # elif isinstance(m, nn.InstanceNorm2d):
-            #     m.weight.data.fill_(1)
-            #     m.bias.data.zero_()
-                
-            #  elif isinstance(m, nn.BatchNorm2d):
-            #      m.weight.data.fill_(1)
-            #      m.bias.data.zero_()
     def forward(self, x):
         out = F.relu(self.bn1(self.conv1(x)))
         #  out = F.relu(self.conv1(x))
@@ -153,90 +107,35 @@ class ResNet(nn.Module):
         return out
 
 
-def replace_bn_with_gn(module, num_groups):
-    """
-    모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
-    GroupNorm 레이어로 교체하는 함수.
-    """
+def replace_bn_with_gn(module, num_groups, grad=True):
     for name, child in module.named_children():
-        if isinstance(child, nn.BatchNorm1d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm1d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
-            # Replace the BatchNorm1d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
-
-        elif isinstance(child, nn.BatchNorm2d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm2d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
+        if isinstance(child, nn.BatchNorm2d):
+            if grad:
+                # Create a new GroupNorm layer with the same parameters
+                norm = nn.GroupNorm(
+                    num_groups=num_groups,
+                    num_channels=child.num_features,
+                    eps=child.eps,
+                    affine=child.affine
+                )
+                # Copy the weights and biases from the BatchNorm2d layer to the GroupNorm layer
+                norm.weight.data = child.weight.data.clone()
+                norm.bias.data = child.bias.data.clone()
+                norm.weight.requires_grad = grad
+                norm.bias.requires_grad = grad
             # Replace the BatchNorm2d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
-
-        elif isinstance(child, nn.BatchNorm3d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm3d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = False
-            group_norm.bias.requires_grad = False
-            
-
-            # Replace the BatchNorm3d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
+            else:
+                norm = nn.Identity()
+            setattr(module, name, norm)
 
         else:
             # Recursively apply to child modules
-            replace_bn_with_gn(child, num_groups)
-
-#def replace_bn_with_in(module):
-#    """
-#    모듈 내의 모든 BatchNorm 레이어(BatchNorm1d, BatchNorm2d, BatchNorm3d)를
-#    해당하는 InstanceNorm 레이어로 교체하는 함수.
-#    """
-#    # 모듈을 순회하며 서브모듈을 찾는다.
-#    for name, child in module.named_children():
-#        if isinstance(child, nn.BatchNorm1d):
-#            setattr(module, name, nn.InstanceNorm1d(child.num_features, affine=True))
-#        elif isinstance(child, nn.BatchNorm2d):
-#            setattr(module, name, nn.InstanceNorm2d(child.num_features, affine=True))
-#        elif isinstance(child, nn.BatchNorm3d):
-#            setattr(module, name, nn.InstanceNorm3d(child.num_features, affine=True))
-#        else:
-#            replace_bn_with_in(child)
+            replace_bn_with_gn(child, num_groups, grad)
 
 def ResNet10(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model =ResNet(BasicBlock, [1, 1, 1, 1], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,32)
+        replace_bn_with_gn(model,32, False)
         return model
     else:
         raise NotImplementedError
@@ -244,7 +143,7 @@ def ResNet10(num_classes=10, num_channel=3, input_size=32):
 def ResNet18(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(BasicBlock, [2, 2, 2, 2], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,8, True)
         return model
     else:
         model = torchvision.models.resnet18(weights='IMAGENET1K_V1')
@@ -258,7 +157,7 @@ def ResNet18(num_classes=10, num_channel=3, input_size=32):
 def ResNet34(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(BasicBlock, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,32)
+        replace_bn_with_gn(model,32, False)
         return model
     else:
         model = torchvision.models.resnet34(weights='IMAGENET1K_V1')
@@ -273,7 +172,7 @@ def ResNet34(num_classes=10, num_channel=3, input_size=32):
 def ResNet50(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(Bottleneck, [3, 4, 6, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,32, False)
         return model
     else:
         model = torchvision.models.resnet50(weights='IMAGENET1K_V1')
@@ -288,7 +187,7 @@ def ResNet50(num_classes=10, num_channel=3, input_size=32):
 def ResNet101(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(Bottleneck, [3, 4, 23, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,8)
+        replace_bn_with_gn(model,32, False)
         return model
     else:
         model = torchvision.models.resnet101(weights='IMAGENET1K_V1')
@@ -304,7 +203,7 @@ def ResNet101(num_classes=10, num_channel=3, input_size=32):
 def ResNet152(num_classes=10, num_channel=3, input_size=32):
     if input_size == 32:
         model = ResNet(Bottleneck, [3, 8, 36, 3], num_classes=num_classes, num_channel=num_channel, input_size=input_size)
-        replace_bn_with_gn(model,32)
+        replace_bn_with_gn(model,32, False)
         return model
     else:
         model = torchvision.models.resnet152(weights='IMAGENET1K_V1')

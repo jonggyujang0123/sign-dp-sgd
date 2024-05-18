@@ -54,18 +54,18 @@ class SANITIZER_SIGNSGD():
     def update(self, model, lr):
         for (name, param), lot_grad in zip(model.named_parameters(), self.lot_grads):
             if param.requires_grad:
-                if 'layer2.0.bn1.weight' in name:
-                    print(f'{name} number of params: {torch.norm(param)}')
-                    print(param.data)
-                    print(lot_grad)
-                    print(param.requires_grad)
+                #  if 'bn' in name:
+                #      print(f'{name} number of params: {torch.norm(param)}')
+                #      print(param.data)
+                #      print(lot_grad)
+                #      print(param.requires_grad)
                 
                 lot_grad.div_(self.lot_size)
                 lot_grad = self.sanitize(lot_grad)
                 
-                if 'layer2.0.bn1.weight' in name:
-                    
-                    print(lot_grad)
+                #  if 'bn1.weight' in name:
+                #
+                #      print(lot_grad)
                 
                 param.data.sub_(lr * lot_grad.to(param.device))
         self.zero_grad()

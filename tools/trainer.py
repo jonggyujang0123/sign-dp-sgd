@@ -9,7 +9,6 @@ from util.base_utils import AverageMeter, Accuracy
 import numpy as np
 from torch.func import functional_call, vmap, grad
 
-from functorch.experimental import replace_all_batch_norm_modules_
 
 
 def compute_per_sample_grads(model, data, targets, loss):
@@ -65,7 +64,6 @@ def train(
         scheduler,
         ):
     train_loss = AverageMeter()
-    #  replace_all_batch_norm_modules_(model)
     test_loss = AverageMeter()
     train_acc = Accuracy()
     test_acc = AverageMeter()
@@ -112,22 +110,8 @@ def train(
             
             sanitizer.save_grad(ft_per_sample_grads, model)
             
-            
-            # for grads, (name, param), lot_grad in zip(ft_per_sample_grads.values(), model.named_parameters(), lot_grads):
-            #     grads  = grads.detach() + config.optimizer.weight_decay * param.data.detach().unsqueeze(0) / config.lot_size
-            #     grads = clip_grad(grads)
-            #     lot_grad.add_(grads)
-            
             if step % (config.lot_size//config.batch_size) == 0 or step == Steps:
                 sanitizer.update(model, scheduler.get_last_lr()[0])
-            # sanitizer.zero_grad()
-            # if step % (config.lot_size//config.batch_size) == 0 or step == Steps:
-            #     for (name, param), lot_grad in zip(model.named_parameters(), lot_grads):
-            #         lot_grad.div_(config.lot_size)
-            #         grads = sanitizer(lot_grad)
-                    
-            #         param.data.sub_(scheduler.get_lr()[0] * grads)
-            #         lot_grad.zero_()
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
