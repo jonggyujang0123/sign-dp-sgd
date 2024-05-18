@@ -1,5 +1,5 @@
 import torch 
-from torch.optim.lr_scheduler import StepLR, MultiStepLR, ExponentialLR
+from torch.optim.lr_scheduler import StepLR, MultiStepLR, ExponentialLR, CosineAnnealingLR
 from optimizer.sanitizer import SANITIZER_SIGNSGD, SANITIZER_SIGNDPSGD, SANITIZER_SIGNDPLoSGD, SANITIZER_DPSGD, SANITIZER_SIGNDPLoSGD_vote, SANITIZER_SIGNDPSGD_vote, SANITIZER_SIGNSGD_vote, SANITIZER_SIGNDPSGD_P, SANITIZER_SIGNDPSGD_P_vote
 from optimizer.accountant import dpsgd_accountant
 from optimizer.compute_rdp_dpsgd import compute_rdp_dpsgd
@@ -157,6 +157,11 @@ def build_optimizer(
             optimizer=optimizer,
             gamma=config.scheduler.gamma,
         )
+    elif config.scheduler.name == 'CosineAnnealingLR':
+        scheduler = CosineAnnealingLR(
+            optimizer = optimizer,
+            T_max = config.epochs
+            )
     else:
         raise NotImplementedError
 
