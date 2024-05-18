@@ -138,10 +138,10 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet18
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet34
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet50 --batch-size 25
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet10
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet18
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet34
+		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model resnet50 --batch-size 25
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg11
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg13
 		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset mnist --epochs 20 --model vgg16

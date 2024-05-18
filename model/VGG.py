@@ -83,49 +83,50 @@ class VGG(nn.Module):
         return nn.Sequential(*layers)
 
 
-def replace_bn_with_gn(module, num_groups):
+def replace_bn_with_gn(module, num_groups, grad=True):
     for name, child in module.named_children():
-
         if isinstance(child, nn.BatchNorm2d):
-            # Create a new GroupNorm layer with the same parameters
-            group_norm = nn.GroupNorm(
-                num_groups=num_groups,
-                num_channels=child.num_features,
-                eps=child.eps,
-                affine=child.affine
-            )
-            # Copy the weights and biases from the BatchNorm2d layer to the GroupNorm layer
-            if child.affine:
-                group_norm.weight.data = child.weight.data.clone()
-                group_norm.bias.data = child.bias.data.clone()
-            group_norm.weight.requires_grad = True
-            group_norm.bias.requires_grad = True
+            if grad:
+                # Create a new GroupNorm layer with the same parameters
+                norm = nn.GroupNorm(
+                    num_groups=num_groups,
+                    num_channels=child.num_features,
+                    eps=child.eps,
+                    affine=child.affine
+                )
+                # Copy the weights and biases from the BatchNorm2d layer to the GroupNorm layer
+                norm.weight.data = child.weight.data.clone()
+                norm.bias.data = child.bias.data.clone()
+                norm.weight.requires_grad = grad
+                norm.bias.requires_grad = grad
             # Replace the BatchNorm2d layer with the GroupNorm layer
-            setattr(module, name, group_norm)
+            else:
+                norm = nn.Identity()
+            setattr(module, name, norm)
 
         else:
             # Recursively apply to child modules
-            replace_bn_with_gn(child, num_groups)
+            replace_bn_with_gn(child, num_groups, grad)
 
 
 def VGG19(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG19", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model, 64, True)
     return model
 
 def VGG16(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG16", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model, 64, True)
     return model
 
 def VGG13(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG13", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model, 64, True)
     return model
 
 def VGG11(num_classes=10, num_channel=3, input_size=32):
     model=VGG("VGG11", num_classes, num_channel, input_size)
-    replace_bn_with_gn(model,8)
+    replace_bn_with_gn(model, 64, True)
     return model
 
 
