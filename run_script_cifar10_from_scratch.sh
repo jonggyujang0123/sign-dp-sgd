@@ -21,19 +21,18 @@ echo "==================== epsilon =============="
 echo "==============================================="
 
 EPS="
-0.2
-0.4
 0.8
-1.0
-2.0
-4.0
-8.0
+1.6
+3.2
+6.4
+12.8
+25.6
 "
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 100 --lr 0.001 --clip-grad 3.0 --decay "65, 90"
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset cifar10 --model resnet18 --epsilon $eps --batch-size 50 --lot-size 250 --epochs 60 --lr 0.001 --clip-grad 4.0 --scheduler CosineAnnealingLR
 		done
 	done
 fi

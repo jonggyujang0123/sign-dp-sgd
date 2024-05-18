@@ -154,8 +154,8 @@ def train(
             np_train_acc[epoch] = train_acc.acc
             np_test_acc[epoch] = test_acc
         else:
-            spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size ), target_delta=config.privacy.delta)
-            _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size), target_eps=config.privacy.eps)
+            spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size / config.n_worker ), target_delta=config.privacy.delta)
+            _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size / config.n_worker ), target_eps=config.privacy.eps)
             print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%, spent_eps: %.4f, spent_delta: %.4f LR: %.4f' % (epoch + 1, config.epochs, test_loss, test_acc, spent_eps, spent_delta, scheduler.get_last_lr()[0]))
             np_eps[epoch] = spent_eps
             np_delta[epoch] = spent_delta
