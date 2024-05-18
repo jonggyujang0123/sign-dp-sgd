@@ -43,7 +43,6 @@ class dpsgd_accountant():
             self.interval *= 0.1
         curr_sigma, previous_eps = self.loop_for_sigma(curr_sigma)
         self.sigma = curr_sigma
-        
         return curr_sigma, previous_eps
     
     def loop_for_sigma(self, curr_sigma):
@@ -57,6 +56,7 @@ class dpsgd_accountant():
                 previous_eps = cur_eps
             else:
                 curr_sigma += self.interval
+                self.rdp = self.compute_rdp(self.q, curr_sigma, steps, self.orders)
                 break
         #  print('end')
         return curr_sigma, previous_eps
