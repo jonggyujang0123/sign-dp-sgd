@@ -37,7 +37,7 @@ def load_data():
     for file in files:
         # print(file)
         data = np.load(file)
-        print(f"{file}'s training acc: {np.max(data[0])}, testing acc: {np.max(data[1])}")
+        print(f"{file}'s training/test acc: & {np.max(data[0]):.2f}\% & {np.max(data[1]):.2f}\%")
 
 
 load_data()
