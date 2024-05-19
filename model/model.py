@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from model.resnet import ResNet10, ResNet18, ResNet34, ResNet50, ResNet101, ResNet152
+from model.resnet import ResNet10, ResNet18, ResNet34, ResNet50
 # from model.resnext import ResNeXt29_2x64d, ResNeXt29_4x64d, ResNeXt29_8x64d, ResNeXt29_32x4d
 from model.VGG import VGG11, VGG13, VGG16, VGG19
 from model.ViT import setup_ViT
@@ -48,18 +48,6 @@ def build_model(config):
                 ).to(config.device)
     elif config.model.name == 'resnet50':
         model = ResNet50(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                input_size = config.dataset.img_size,
-                ).to(config.device)
-    elif config.model.name == 'resnet101':
-        model = ResNet101(
-                num_channel = config.dataset.channels,
-                num_classes = config.dataset.num_classes,
-                input_size = config.dataset.img_size,
-                ).to(config.device)
-    elif config.model.name == 'resnet152':
-        model = ResNet152(
                 num_channel = config.dataset.channels,
                 num_classes = config.dataset.num_classes,
                 input_size = config.dataset.img_size,
