@@ -86,16 +86,16 @@ bash run_script_cifar10_from_scratch.sh gaussian all 1 (o)
 ```
 
 ```bash
-bash run_script_cifar10.sh logistic all 0 
-bash run_script_cifar10.sh gaussian all 1 
-bash run_script_cifar10.sh sgd model 0
-bash run_script_cifar10.sh sgd_p model 1
+bash run_script_cifar10.sh logistic all 0 (o)
+bash run_script_cifar10.sh gaussian all 1 (o)
+bash run_script_cifar10.sh sgd model 0 (o)
+bash run_script_cifar10.sh sgd_p model 1 (o)
 ```
 
 ### CelebA
 ```bash
-bash run_script_celeba.sh logistic all 0
-bash run_script_celeba.sh gaussian all 1
+bash run_script_celeba.sh logistic all 0 (o)
+bash run_script_celeba.sh gaussian all 1 (o)
 bash run_script_celeba.sh sgd model 0
 ```
 

@@ -46,18 +46,18 @@ echo "==================== epsilon =============="
 echo "==============================================="
 
 EPS="
-0.25
-0.5 
-1.0
-2.0
-4.0
-8.0
+0.4
+0.8 
+1.6
+3.2
+12.8
+25.6
 "
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "eps" ]; then
 	for config in $CONFIGS; do
 		for eps in $EPS; do
-			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet18 --dataset celeba --epochs 4 --lot-size 120 --epsilon $eps --img-size 128 --batch-size 24 --scheduler ExponentialLR --gamma 0.8
+			CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --model resnet18 --dataset celeba --epochs 4 --lot-size 120 --epsilon $eps --img-size 128 --batch-size 24
 		done
 	done
 fi
@@ -69,11 +69,11 @@ echo "==============================================="
 
 if [ "$EXP" = "all" ] || [ "$EXP" = "model" ]; then
 	for config in $CONFIGS; do
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet18 --img-size 128 --lot-size 120 --batch-size 24 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet34 --img-size 128 --lot-size 120 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet50 --img-size 128 --lot-size 120 --batch-size 20 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_16 --img-size 224 --lot-size 120 --batch-size 8 --scheduler ExponentialLR --gamma 0.8
-		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_32 --img-size 224 --lot-size 120 --batch-size 12 --scheduler ExponentialLR --gamma 0.8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet18 --img-size 128 --lot-size 120 --batch-size 24
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet34 --img-size 128 --lot-size 120 --batch-size 20
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model resnet50 --img-size 128 --lot-size 120 --batch-size 20
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_16 --img-size 224 --lot-size 120 --batch-size 8
+		CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-B_32 --img-size 224 --lot-size 120 --batch-size 12
 		# CUDA_VISIBLE_DEVICES=$GID python3 main.py --config $config --dataset celeba --epochs 4 --model ViT-L_16 --img-size 224 --lot-size 120 --batch-size 2 --scheduler ExponentialLR --gamma 0.8
 	done
 fi
