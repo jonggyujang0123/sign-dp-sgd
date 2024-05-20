@@ -69,9 +69,8 @@ def dataloader(config):
         
         transform_train = transforms.Compose([
             transforms.RandomResizedCrop((config.dataset.img_size, config.dataset.img_size), scale=(0.7, 1)),
-#            transforms.Resize((config.dataset.img_size, config.dataset.img_size)),
-            transforms.RandomRotation((-10,+10)),
-            transforms.RandomHorizontalFlip(),
+            # transforms.RandomRotation((-10,+10)),
+            # transforms.RandomHorizontalFlip(),
             transforms.ToTensor(),
             transforms.Grayscale(num_output_channels=3),
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]) 
