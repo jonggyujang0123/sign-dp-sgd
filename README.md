@@ -101,9 +101,9 @@ bash run_script_celeba.sh sgd model 0
 
 ### brain
 ```bash
-bash run_script_brain.sh logistic all 0
-bash run_script_brain.sh gaussian all 1
-bash run_script_brain.sh sgd model 0
+bash run_script_brain.sh logistic all 0 (o)
+bash run_script_brain.sh gaussian all 1 (o)
+bash run_script_brain.sh sgd model 0 
 bash run_script_brain.sh sgd_p model 1
 ```
 
