@@ -3,7 +3,7 @@ from torch.optim.lr_scheduler import StepLR, MultiStepLR, ExponentialLR, CosineA
 from optimizer.sanitizer import SANITIZER_SIGNSGD, SANITIZER_SIGNDPSGD, SANITIZER_SIGNDPLoSGD, SANITIZER_DPSGD, SANITIZER_SIGNDPLoSGD_vote, SANITIZER_SIGNDPSGD_vote, SANITIZER_SIGNSGD_vote, SANITIZER_SIGNDPSGD_P, SANITIZER_SIGNDPSGD_P_vote
 from optimizer.accountant import dpsgd_accountant
 from optimizer.compute_rdp_dpsgd import compute_rdp_dpsgd
-from optimizer.compute_rdp_lo_dpsgd import compute_rdp_lo_dpsgd
+from optimizer.compute_rdp_lo_dpsgd import compute_rdp_lo_dpsgd, compute_rdp_lo_dpsgd_original
 
 #  from optimizer.SignSGD import SignSGD
 #  from pyvacy.optimizer import DPLoSignSGD
@@ -56,7 +56,7 @@ def build_optimizer(
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_dpsgd(),
                 q = config.q,
-                T = int(config.epochs * config.len_epoch / n_worker),
+                T = config.epochs * config.len_epoch,  # every worker lot is a subsampled release (was T/n_worker)
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,
@@ -101,11 +101,28 @@ def build_optimizer(
                 model = model,
                 sigma = accountant.sigma,
                 )
+    elif config.optimizer.name == 'SignDPLoSGD_original':
+        # Original (incorrect) accountant of the ICML 2024 paper, Eq. (19). For reproduction only.
+        accountant = dpsgd_accountant(
+                compute_rdp = compute_rdp_lo_dpsgd_original(config.model_numel),
+                q = config.q,
+                T = config.epochs * config.len_epoch,
+                eps = config.privacy.eps,
+                delta = config.privacy.delta,
+                init_sigma = config.privacy.init_sigma,
+                interval = config.privacy.interval,
+                iterations = config.privacy.iterations,
+                )
+        sanitizer = SANITIZER_SIGNDPLoSGD(
+                config = config,
+                model = model,
+                sigma = accountant.sigma,
+                )
     elif config.optimizer.name == 'SignDPLoSGD_vote':
         accountant = dpsgd_accountant(
                 compute_rdp = compute_rdp_lo_dpsgd(config.model_numel),
                 q = config.q,
-                T = int(config.epochs  * config.len_epoch / n_worker),
+                T = config.epochs * config.len_epoch,  # every worker lot is a subsampled release (was T/n_worker)
                 eps = config.privacy.eps,
                 delta = config.privacy.delta,
                 init_sigma = config.privacy.init_sigma,

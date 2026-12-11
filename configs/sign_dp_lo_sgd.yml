@@ -1,4 +1,4 @@
-# dp_lo_sgd_config.yml
+# sign_dp_lo_sgd.yml  (DP-signLoSGD with the corrected accountant)
 
 dataset:
   name: mnist

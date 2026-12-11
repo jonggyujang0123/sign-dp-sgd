@@ -64,18 +64,10 @@ def args_to_config(args, config):
         
         
     ## Set input channel
-    if config.dataset.name in ['cifar10', 'celeba', 'blood', 'brain', 'chest']:
+    if config.dataset.name == 'cifar10':
         config.dataset.channels = 3
     else:
         config.dataset.channels = 1
-    if config.dataset.name == 'fer2013':
-        config.dataset.num_classes = 7
-    elif config.dataset.name == 'celeba':
-        config.dataset.num_classes = 40
-    elif config.dataset.name == 'chest':
-        config.dataset.num_classes = 1
-    elif config.dataset.name in ['blood', 'brain']:
-        config.dataset.num_classes = 4
     
     
     if "vote" in config.optimizer.name:
@@ -121,15 +113,11 @@ def main():
             )
     if config.optimizer.name == 'SignDPSGD' or config.optimizer.name == 'SignDPSGD_vote':
         print(f'The value of sigma is {accountant.sigma}')
-    elif config.optimizer.name == 'SignDPLoSGD' or config.optimizer.name == 'SignDPLoSGD_vote':
+    elif config.optimizer.name in ['SignDPLoSGD', 'SignDPLoSGD_original', 'SignDPLoSGD_vote']:
         print(f'The value of sigma is {accountant.sigma* math.pi / math.sqrt(3)}')
         
     # Build Criterion
-    if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
-        criterion = torch.nn.BCEWithLogitsLoss(weight=None, size_average=None, reduce=None, reduction='sum', pos_weight=None)
-        print(f'Using BCEWithLogitsLoss')
-    else:
-        criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
+    criterion = nn.CrossEntropyLoss(reduction='sum').cuda()
     # Train
     train_acc, test_acc, eps, delta = train(
         config=config,

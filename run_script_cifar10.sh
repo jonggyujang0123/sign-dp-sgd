@@ -2,35 +2,21 @@
 
 METHOD="$1"
 EXP="$2"
-# all, batch, eps, model 
+# METHOD: logistic | logistic_original | gaussian | all
+# EXP: see the experiment blocks below 
 GID="$3"
 
 if [ "$METHOD" = "logistic" ]; then
-	CONFIGS="configs/sign_dp_lo_sgd.yml"
+	CONFIGS="configs/sign_dp_lo_sgd.yml"           # DP-signLoSGD, corrected accountant
+elif [ "$METHOD" = "logistic_original" ]; then
+	CONFIGS="configs/sign_dp_lo_sgd_original.yml"  # DP-signLoSGD, original (incorrect) accountant of the paper
 elif [ "$METHOD" = "gaussian" ]; then
-	CONFIGS="configs/sign_dp_sgd.yml"
-elif [ "$METHOD" = "sgd" ]; then
-	CONFIGS="configs/sign_sgd.yml"
-elif [ "$METHOD" = "logistic_vote" ]; then
-	CONFIGS="configs/sign_dp_lo_sgd_vote.yml"
-elif [ "$METHOD" = "gaussian_vote" ]; then
-	CONFIGS="configs/sign_dp_sgd_vote.yml"
-elif [ "$METHOD" = "sgd_vote" ]; then
-	CONFIGS="configs/sign_sgd_vote.yml"
-elif [ "$METHOD" = "sgd_p" ]; then 
-	CONFIGS="configs/sign_sgd_p.yml"
-elif [ "$METHOD" = "sgd_p_vote" ]; then 
-	CONFIGS="configs/sign_sgd_p_vote.yml"
+	CONFIGS="configs/sign_dp_sgd.yml"              # DP-signSGD (Gaussian) baseline
 else
 	CONFIGS="
 	configs/sign_dp_lo_sgd.yml
+	configs/sign_dp_lo_sgd_original.yml
 	configs/sign_dp_sgd.yml
-	configs/sign_sgd.yml
-	configs/sign_dp_lo_sgd_vote.yml
-	configs/sign_dp_sgd_vote.yml
-	configs/sign_sgd_vote.yml
-	configs/sign_sgd_p.yml
-	configs/sign_sgd_p_vote.yml
 	"
 fi
 

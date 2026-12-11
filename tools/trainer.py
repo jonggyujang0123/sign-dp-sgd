@@ -36,18 +36,10 @@ def evaluate(config, model, criterion, test_loader):
     test_acc = Accuracy()
     for data, target in test_loader:
         data, target = data.to(config.device), target.to(config.device)
-        if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
-            target = target.float()
-        if config.dataset.name == 'chest':
-                target = target.unsqueeze(1)
         output = model(data)
         test_loss.update(criterion(output, target).item(), data.size(0))
-        if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
-            pred = (output > 0.0).float()
-            test_acc.update(pred, target)
-        else:
-            pred = output.argmax(dim=1, keepdim=True)
-            test_acc.update(pred, target)
+        pred = output.argmax(dim=1, keepdim=True)
+        test_acc.update(pred, target)
         
     return test_loss.avg, test_acc.acc
 
@@ -97,10 +89,6 @@ def train(
         for step in tepoch:
             data, target = next(loader)
             data, target = data.to(config.device), target.to(config.device)
-            if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
-                target = target.float()
-            if config.dataset.name == 'chest':
-                target = target.unsqueeze(1)
             
             optimizer.zero_grad()
             output = model(data)
@@ -115,14 +103,8 @@ def train(
             step_loss = loss.item() / data.size(0)
             
             train_loss.update(step_loss, data.size(0))
-            if config.dataset.name == 'celeba' or config.dataset.name == 'chest':
-                pred = (output > 0.0).float()
-                # print(pred.shape)
-                # print(target.shape)
-                train_acc.update(pred, target)
-            else:
-                pred = output.argmax(dim=1, keepdim=True)
-                train_acc.update(pred, target)
+            pred = output.argmax(dim=1, keepdim=True)
+            train_acc.update(pred, target)
 
             tepoch.set_postfix({'train_loss': train_loss.avg, 'train_acc': train_acc.acc})
 
@@ -137,8 +119,8 @@ def train(
             np_train_acc[epoch] = train_acc.acc
             np_test_acc[epoch] = test_acc
         else:
-            spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size / config.n_worker ), target_delta=config.privacy.delta)
-            _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size / config.n_worker ), target_eps=config.privacy.eps)
+            spent_eps, _ = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size), target_delta=config.privacy.delta)
+            _, spent_delta = accountant.compute_accumulated( (epoch+1) * (len(train_loader.dataset) // config.lot_size), target_eps=config.privacy.eps)
             print('Epoch %d/%d, Test loss: %.4f, Test acc: %.2f%%, spent_eps: %.4f, spent_delta: %.4f LR: %.4f' % (epoch + 1, config.epochs, test_loss, test_acc, spent_eps, spent_delta, scheduler.get_last_lr()[0]))
             np_eps[epoch] = spent_eps
             np_delta[epoch] = spent_delta

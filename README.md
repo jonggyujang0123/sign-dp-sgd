@@ -1,5 +1,14 @@
 # sign-dp-sgd
 
+Code for *Rethinking DP-SGD in Discrete Domain: Exploring Logistic Distribution in the Realm of signSGD*
+(J. Jang, S. Hwang, H. J. Yang, ICML 2024, PMLR 235:21241-21265).
+
+> **Important:** the privacy accountant of DP-signLoSGD used in the published (ICML 2024) paper is
+> incorrect and underestimates ε. The corrected manuscript, with a proven accountant and re-run
+> experiments, is [`corrected_manuscript/Paper.pdf`](corrected_manuscript/Paper.pdf). The default
+> configuration of this repository uses the corrected accountant; the original one is kept only for
+> reproduction.
+
 ## 1. Installation
 
 ```bash
@@ -9,121 +18,61 @@ conda install pytorch==2.0.0 torchvision==0.15.0 torchaudio==2.0.0 pytorch-cuda=
 python setup.py develop
 pip install tqdm scipy six pyyaml Easydict einops ml-collections
 pip install -U albumentations
-pip install torchsampler
 pip install opt-einsum
 ```
 
-- Download dataset( celeba)
+MNIST and CIFAR-10 are downloaded automatically by `torchvision` into `./data`.
 
-```bash 
-cd data
-mkdir celeba
-cd celeba
+## 2. Prepare pretrained models (ViT experiments only)
 
-gdown 1I7JByq5cA3jeiEgxwtXAOOi8jwupQvCX
-unzip celeba.zip
-```
-
-Chest X-ray
 ```bash
-gdown 1ElPh9gDgDMHqFSyovOJxLJfY7PHIt43P
-```
-
-
-
-## 2. Prepare model
-Before downloading the models
-
-Make dir checkpoint and go into the directory by cd checkpoint
-
-download checkpoints from Google's official pretrained weights
-
-Example:
-```
 mkdir pretrained_weights
-
-wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_32.npz
-mv ViT-B_32.npz pretrained_weights/
-
-wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_16.npz
-mv ViT-B_16.npz pretrained_weights/
-
-wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-L_16.npz
-mv ViT-L_16.npz pretrained_weights/
-
-
-
+wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_32.npz -P pretrained_weights/
+wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-B_16.npz -P pretrained_weights/
+wget https://storage.googleapis.com/vit_models/imagenet21k/ViT-L_16.npz -P pretrained_weights/
 ```
 
-Download kaggle dataset at https://www.kaggle.com/datasets/msambare/fer2013/code?datasetId=786787&sortBy=voteCount
-```bash
-cd data
-unzip archive.zip
-mkdir fer2013
-mv train fer2013/
-mv test fer2013/
-```
+## 3. Methods
 
-## 3. Run Scripts
+| `METHOD` | Config | Description |
+|---|---|---|
+| `logistic` | `configs/sign_dp_lo_sgd.yml` | DP-signLoSGD (Logistic noise) with the **corrected** accountant |
+| `logistic_original` | `configs/sign_dp_lo_sgd_original.yml` | DP-signLoSGD with the **original (incorrect)** accountant of the paper — reproduction only, **not private at the stated ε** |
+| `gaussian` | `configs/sign_dp_sgd.yml` | DP-signSGD (Gaussian noise) baseline |
+| `all` (or empty) | all three | |
 
-
-### MNIST
+## 4. Run Scripts
 
 ```bash
+# bash <script> <METHOD> <EXP> <GPU id>
 bash run_script_MNIST.sh logistic all 0
+bash run_script_MNIST.sh logistic_original all 0
 bash run_script_MNIST.sh gaussian all 1
-bash run_script_MNIST.sh logistic_vote eps 0
-bash run_script_MNIST.sh gaussian_vote eps 1
-bash run_script_MNIST.sh logistic_vote model 0
-bash run_script_MNIST.sh gaussian_vote model 1
-```
 
-### CIFAR-10
-
-```bash
-bash run_script_cifar10_from_scratch.sh logistic all 0
+bash run_script_cifar10_from_scratch.sh logistic all 0      # ResNet/VGG from scratch
 bash run_script_cifar10_from_scratch.sh gaussian all 1
+
+bash run_script_cifar10.sh logistic all 0                   # fine-tuning (ResNet-ImageNet, ViT)
+bash run_script_cifar10.sh gaussian all 1
 ```
 
-```bash
-bash run_script_cifar10.sh logistic all 0
-bash run_script_cifar10.sh gaussian all 1 
-bash run_script_cifar10.sh sgd model 0 
-bash run_script_cifar10.sh sgd_p model 1 
+`EXP` selects an experiment block of each script (e.g. `eps`, `model`, `batch`, `epoch`, `clip`, `delta`, or `all`).
+
+## 5. Citation
+
+If you use this code, please cite our paper. For the privacy accountant, please refer to the corrected
+manuscript ([`corrected_manuscript/Paper.pdf`](corrected_manuscript/Paper.pdf)).
+
+```bibtex
+@InProceedings{pmlr-v235-jang24a,
+  title     = {Rethinking {DP-SGD} in Discrete Domain: Exploring Logistic Distribution in the Realm of {signSGD}},
+  author    = {Jang, Jonggyu and Hwang, Seongjin and Yang, Hyun Jong},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  pages     = {21241--21265},
+  year      = {2024},
+  volume    = {235},
+  series    = {Proceedings of Machine Learning Research},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v235/jang24a.html}
+}
 ```
-
-### CelebA
-```bash
-bash run_script_celeba.sh logistic all 0 
-bash run_script_celeba.sh gaussian all 1 
-bash run_script_celeba.sh sgd model 0
-```
-
-### brain
-```bash
-bash run_script_brain.sh logistic all 0 (o)
-bash run_script_brain.sh gaussian all 1 (o)
-bash run_script_brain.sh sgd model 0 
-bash run_script_brain.sh sgd_p model 1
-```
-
-
-### Blood
-```bash
-bash run_script_blood.sh logistic all 0
-bash run_script_blood.sh gaussian all 1
-bash run_script_blood.sh sgd model 0
-bash run_script_blood.sh sgd_p model 1
-```
-
-
-### chest
-```bash
-bash run_script_chest.sh logistic all 0
-bash run_script_chest.sh gaussian all 1
-bash run_script_chest.sh sgd model 0
-bash run_script_chest.sh sgd_p model 1
-```
-
-
-

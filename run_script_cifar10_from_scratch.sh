@@ -2,16 +2,20 @@
 
 METHOD="$1"
 EXP="$2"
-# all, batch, eps, model 
+# METHOD: logistic | logistic_original | gaussian | all
+# EXP: see the experiment blocks below 
 GID="$3"
 
 if [ "$METHOD" = "logistic" ]; then
-	CONFIGS="configs/sign_dp_lo_sgd.yml"
+	CONFIGS="configs/sign_dp_lo_sgd.yml"           # DP-signLoSGD, corrected accountant
+elif [ "$METHOD" = "logistic_original" ]; then
+	CONFIGS="configs/sign_dp_lo_sgd_original.yml"  # DP-signLoSGD, original (incorrect) accountant of the paper
 elif [ "$METHOD" = "gaussian" ]; then
-	CONFIGS="configs/sign_dp_sgd.yml"
+	CONFIGS="configs/sign_dp_sgd.yml"              # DP-signSGD (Gaussian) baseline
 else
 	CONFIGS="
 	configs/sign_dp_lo_sgd.yml
+	configs/sign_dp_lo_sgd_original.yml
 	configs/sign_dp_sgd.yml
 	"
 fi
